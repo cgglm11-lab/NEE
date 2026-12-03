@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Calculadora de Nutrición Enteral — Nutriólogo: Diego Luna Malcos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b636e;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-container: #fdf4e3;
+      --on-warning-container: #7a4700;
+      --error-container: #fbeae9;
+      --ok-container: #e7f4ec;
+
+      /* Focus ring */
+      --focus: #0f7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      border-top: var(--top-bar);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+    }
+
+    .header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .clinician-legend {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      width: fit-content;
+      margin-top: var(--space-xs);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container);
+    }
+
+    .btn-ghost {
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .btn-danger-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Live KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Step Quick Navigation */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+    }
+
+    .step-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .step-nav-btn:hover {
+      background: var(--surface-container-low);
+      color: var(--on-primary-container);
+    }
+    .step-nav-btn .step-num-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+    }
+
+    .step-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .step-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+    }
+
+    .step-heading {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .step-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    /* Chips */
+    .chip {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+      background: var(--ok-container);
+      color: var(--secondary);
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Forms & Inputs */
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field label,
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      letter-spacing: 0.02em;
+    }
+
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="time"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    select {
+      padding-right: var(--space-xl);
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* Segmented Radio / Pill Group */
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .seg-btn:not(.active):hover {
+      background: var(--surface-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Inset Panel */
+    .inset-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .mini-metric {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .mini-metric[data-status="ok"] { border-left-color: var(--tertiary); }
+    .mini-metric[data-status="warn"] { border-left-color: var(--warning); }
+    .mini-metric[data-status="alert"] { border-left-color: var(--error); }
+
+    .mini-metric-lbl {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .mini-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      color: var(--on-primary-container);
+      font-size: var(--body-size);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .callout[data-status="warn"] {
+      background: var(--warning-container);
+      border-left-color: var(--warning);
+      color: var(--on-warning-container);
+    }
+    .callout[data-status="alert"] {
+      background: var(--error-container);
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+    .callout[data-status="ok"] {
+      background: var(--ok-container);
+      border-left-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    /* Equation selector cards */
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .eq-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .eq-card:hover {
+      background: var(--surface-container-low);
+    }
+    .eq-card.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .eq-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .eq-card.active .eq-name {
+      color: var(--on-primary-container);
+    }
+    .eq-vals {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+    .eq-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Preset Chips Row */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-primary-container);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Dual Slider + Number */
+    .slider-number-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .meta-col-header {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .meta-cell {
+      background: color-mix(in srgb, var(--primary-container) 35%, var(--background));
+      font-weight: 700;
+      color: var(--on-primary-container);
+    }
+
+    .table-total-row td {
+      background: var(--surface-container-low);
+      font-weight: 700;
+      border-top: 2px solid var(--outline);
+    }
+
+    .module-row td {
+      background: var(--surface-container);
+      font-weight: 600;
+    }
+
+    /* Formula Catalog Grid */
+    .catalog-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-sm);
+      max-height: 380px;
+      overflow-y: auto;
+      padding: var(--space-xs);
+    }
+
+    .formula-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .formula-card:hover {
+      background: var(--surface-container-low);
+    }
+    .formula-card.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .formula-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .formula-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stepper for SMAE */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover {
+      background: var(--surface-container);
+    }
+    .qty-input {
+      width: 72px !important;
+      min-height: 44px !important;
+      padding: var(--space-xs) var(--space-sm) !important;
+      text-align: center;
+    }
+
+    /* SVG Reference Bands */
+    .range-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Formal Order Document */
+    .order-sheet {
+      background: var(--background);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .order-sheet-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+
+    .order-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .order-block {
+      background: var(--surface-container-low);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .order-block-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-primary-container);
+    }
+
+    .order-block-body {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+
+    .order-signature {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .hidden { display: none !important; }
+
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      min-height: 1.2em;
+    }
+
+    @container (max-width: 680px) {
+      .two-col-split,
+      .catalog-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .step-card {
+        padding: var(--space-md);
+      }
+      .two-col-split,
+      .catalog-controls {
+        grid-template-columns: 1fr;
+      }
+      .slider-number-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: var(--background);
+        border-top: none;
+      }
+      .no-print,
+      .app-header,
+      .kpi-grid,
+      .step-nav,
+      #step-1, #step-2, #step-3, #step-4, #step-5, #step-6, #step-7,
+      .order-actions {
+        display: none !important;
+      }
+      .page-grid {
+        padding: 0;
+        max-width: 100%;
+      }
+      #step-8 {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      #step-8 .step-header {
+        display: none !important;
+      }
+      .order-sheet {
+        border: 1.5px solid var(--on-surface);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- ENCABEZADO SUPERIOR -->
+    <header class="app-header">
+      <div class="header-copy">
+        <h1 class="title">Calculadora de Nutrición Enteral</h1>
+        <div class="clinician-legend">Nutriólogo: Diego Luna Malcos</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-reset" class="btn btn-ghost" onclick="handleReset(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Restablecer
+        </button>
+        <button type="button" class="btn btn-primary" onclick="scrollToStep('step-8')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Ir a Orden Final
+        </button>
+      </div>
+    </header>
+
+    <!-- RESUMEN EN VIVO (LEAD WITH THE RESULT) -->
+    <section class="kpi-grid" aria-label="Resumen clínico en tiempo real">
+      <div class="status-card" id="kpi-imc-card" data-status="ok">
+        <div class="kpi-label">
+          <span>IMC y Peso de Cálculo</span>
+          <span class="chip" id="kpi-imc-chip" data-status="ok">Eutrófico</span>
+        </div>
+        <div class="kpi-value" id="kpi-imc-val">24.2 kg/m²</div>
+        <div class="kpi-caption" id="kpi-peso-caption">Peso usado: 70.0 kg (Actual)</div>
+      </div>
+
+      <div class="status-card" id="kpi-vet-card" data-status="info">
+        <div class="kpi-label">
+          <span>VET Meta (GET)</span>
+          <span class="chip" id="kpi-eq-chip" data-status="info">Mifflin-St Jeor</span>
+        </div>
+        <div class="kpi-value" id="kpi-vet-val">1,950 kcal/d</div>
+        <div class="kpi-caption" id="kpi-vet-caption">GEB × FE (1.20) × FA (1.00)</div>
+      </div>
+
+      <div class="status-card" id="kpi-prot-card" data-status="ok">
+        <div class="kpi-label">
+          <span>Meta Proteica y NP:N₂</span>
+          <span class="chip" id="kpi-npn2-chip" data-status="ok">121:1</span>
+        </div>
+        <div class="kpi-value" id="kpi-prot-val">84.0 g/d</div>
+        <div class="kpi-caption" id="kpi-prot-caption">1.20 g/kg · 13.4 g N₂</div>
+      </div>
+
+      <div class="status-card" id="kpi-inf-card" data-status="info">
+        <div class="kpi-label">
+          <span>Aporte Enteral e Infusión</span>
+          <span class="chip" id="kpi-adeq-chip" data-status="ok">100% Meta</span>
+        </div>
+        <div class="kpi-value" id="kpi-inf-val">81 mL/h</div>
+        <div class="kpi-caption" id="kpi-inf-caption">1,950 mL/d · Continua (24 h)</div>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN POR PASOS -->
+    <nav class="step-nav" aria-label="Navegación paso a paso">
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-1')"><span class="step-num-dot">1</span> Antropometría</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-2')"><span class="step-num-dot">2</span> Energía</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-3')"><span class="step-num-dot">3</span> Proteínas</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-4')"><span class="step-num-dot">4</span> Macronutrientes</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-5')"><span class="step-num-dot">5</span> Tipo de Nutrición</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-6')"><span class="step-num-dot">6</span> Hídrico</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-7')"><span class="step-num-dot">7</span> Vía e Infusión</button>
+      <button type="button" class="step-nav-btn" onclick="scrollToStep('step-8')"><span class="step-num-dot">8</span> Orden Formal</button>
+    </nav>
+
+    <!-- PASO 1: ANTROPOMETRÍA E INTERPRETACIÓN DEL IMC -->
+    <section class="step-card" id="step-1">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 1 de 8</span>
+          <h2 class="step-heading">Antropometría e Interpretación del IMC</h2>
+          <p class="step-subtitle">Datos antropométricos básicos, clasificación clínica del IMC, cálculo de Peso Ideal y Peso Ajustado automático para IMC ≥ 25 kg/m².</p>
+        </div>
+        <span class="chip" id="p1-bmi-badge" data-status="ok">Eutrófico</span>
+      </div>
+
+      <div class="two-col-split">
+        <div class="inset-panel">
+          <div class="field">
+            <span class="field-label" id="lbl-sexo">Sexo biológico</span>
+            <div class="seg-group" role="group" aria-labelledby="lbl-sexo">
+              <button type="button" class="seg-btn active" id="btn-sex-M" onclick="setSexo('M')">Masculino</button>
+              <button type="button" class="seg-btn" id="btn-sex-F" onclick="setSexo('F')">Femenino</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="in-edad">Edad (años)</label>
+              <input type="number" id="in-edad" min="18" max="110" step="1" value="45" oninput="onAntropoChange()">
+            </div>
+            <div class="field">
+              <label for="in-peso">Peso actual (kg)</label>
+              <input type="number" id="in-peso" min="25" max="280" step="0.1" value="70" oninput="onAntropoChange()">
+            </div>
+            <div class="field">
+              <label for="in-talla">Talla (cm)</label>
+              <input type="number" id="in-talla" min="120" max="220" step="0.5" value="170" oninput="onAntropoChange()">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="in-peso-base">Peso de referencia para cálculos</label>
+            <select id="in-peso-base" onchange="onPesoBaseChange()">
+              <option value="auto">Automático (Actual si IMC &lt; 25; Ajustado si IMC ≥ 25)</option>
+              <option value="actual">Usar Peso Actual</option>
+              <option value="ajustado">Usar Peso Ajustado (si IMC ≥ 25)</option>
+              <option value="ideal">Usar Peso Ideal</option>
+            </select>
+            <span class="field-hint" id="p1-peso-usado-hint">Se utiliza Peso Actual (70.0 kg) en ecuaciones energéticas, proteínas y líquidos.</span>
+          </div>
+        </div>
+
+        <div class="inset-panel">
+          <div class="metric-row">
+            <div class="mini-metric" id="p1-imc-box" data-status="ok">
+              <span class="mini-metric-lbl">IMC Calculado</span>
+              <span class="mini-metric-val" id="p1-imc-val">24.2 kg/m²</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Peso Ideal (PI)</span>
+              <span class="mini-metric-val" id="p1-pi-val">66.5 kg</span>
+              <span class="field-hint" id="p1-pi-formula">Talla² × 23</span>
+            </div>
+            <div class="mini-metric" id="p1-pa-box" data-status="info">
+              <span class="mini-metric-lbl">Peso Ajustado (IMC ≥ 25)</span>
+              <span class="mini-metric-val" id="p1-pa-val">No aplica</span>
+              <span class="field-hint">PI + ((PA − PI) / 3)</span>
+            </div>
+          </div>
+
+          <!-- Banda de referencia IMC (Vitals Treatment #5) -->
+          <div>
+            <div class="kpi-label" style="margin-bottom: var(--space-xs);">
+              <span>Escala Clínica de IMC (kg/m²)</span>
+              <span id="p1-bmi-range-text">Rango saludable: 18.5 – 24.9</span>
+            </div>
+            <svg id="svg-imc-band" class="range-svg" viewBox="0 0 560 72" aria-label="Escala visual del IMC"></svg>
+          </div>
+
+          <div class="callout" id="p1-clinical-note" data-status="ok">
+            <strong>Interpretación clínica:</strong> <span id="p1-clinical-text">Paciente eutrófico. El cálculo nutricional se realiza con el peso actual.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 2: ECUACIONES DE REQUERIMIENTO ENERGÉTICO -->
+    <section class="step-card" id="step-2">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 2 de 8</span>
+          <h2 class="step-heading">Ecuaciones de Requerimiento Energético</h2>
+          <p class="step-subtitle">Compare las 5 ecuaciones predictivas y combine el Factor de Estrés (FE) con el Factor de Actividad (FA) para obtener el Gasto Energético Total (GET = GEB × FE × FA).</p>
+        </div>
+        <span class="chip" id="p2-get-badge" data-status="info">GET: 1,950 kcal/d</span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-eq-base">Seleccione la ecuación base (GEB)</span>
+        <div class="eq-grid" id="eq-cards-container" role="group" aria-labelledby="lbl-eq-base">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <div class="two-col-split">
+        <div class="inset-panel">
+          <div class="field">
+            <label for="sel-fe">Factor de Estrés (FE)</label>
+            <select id="sel-fe" onchange="onSelectFE()">
+              <option value="1.00">1.00 — Sin estrés / Mantenimiento</option>
+              <option value="1.10">1.10 — Postoperatorio no complicado</option>
+              <option value="1.20" selected>1.20 — Peritonitis / Cirugía mayor</option>
+              <option value="1.25">1.25 — Cáncer / Enfermedad crónica</option>
+              <option value="1.30">1.30 — Trauma / Politraumatismo</option>
+              <option value="1.45">1.45 — Infección severa / Sepsis</option>
+              <option value="1.80">1.80 — Paciente quemado extenso</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-fe-num">Valor numérico de FE</label>
+            <input type="number" id="in-fe-num" min="0.80" max="2.50" step="0.05" value="1.20" oninput="onNumberFE()">
+          </div>
+        </div>
+
+        <div class="inset-panel">
+          <div class="field">
+            <label for="sel-fa">Factor de Actividad (FA)</label>
+            <select id="sel-fa" onchange="onSelectFA()">
+              <option value="1.00" selected>1.00 — Reposo absoluto en cama / Sedación</option>
+              <option value="1.10">1.10 — Confinado en cama (reposo hospitalario)</option>
+              <option value="1.20">1.20 — Movimiento leve en cama</option>
+              <option value="1.30">1.30 — Deambulación hospitalaria / Ligera</option>
+              <option value="1.50">1.50 — Actividad moderada ambulatoria</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-fa-num">Valor numérico de FA</label>
+            <input type="number" id="in-fa-num" min="0.80" max="2.00" step="0.05" value="1.00" oninput="onNumberFA()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Control para ecuación Kcal/kg -->
+      <div class="inset-panel" id="p2-kcalkg-panel">
+        <div class="field">
+          <label for="slider-kcalkg">Parámetro para método rápido (Kcal / kg de peso)</label>
+          <div class="slider-number-pair">
+            <input type="range" id="slider-kcalkg" min="15" max="45" step="1" value="25" oninput="syncKcalKgFromSlider(this.value)">
+            <input type="number" id="in-kcalkg" min="15" max="45" step="1" value="25" oninput="syncKcalKgFromNumber(this.value)">
+          </div>
+          <span class="field-hint">Referencia clínica: 25–30 kcal/kg/d en paciente hospitalizado estable; 20–25 kcal/kg/d en fase aguda crítica.</span>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="mini-metric" data-status="info">
+          <span class="mini-metric-lbl">GEB Seleccionado</span>
+          <span class="mini-metric-val" id="p2-geb-val">1,625 kcal/d</span>
+          <span class="field-hint" id="p2-geb-formula">Mifflin-St Jeor</span>
+        </div>
+        <div class="mini-metric" data-status="info">
+          <span class="mini-metric-lbl">Factores Combinados (FE × FA)</span>
+          <span class="mini-metric-val" id="p2-factor-val">1.20 × 1.00 = 1.20</span>
+        </div>
+        <div class="mini-metric" data-status="ok">
+          <span class="mini-metric-lbl">GET Resultante (VET Meta)</span>
+          <span class="mini-metric-val" id="p2-get-val">1,950 kcal/d</span>
+          <span class="field-hint" id="p2-get-kcalkg">27.9 kcal/kg</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 3: PRESCRIPCIÓN PROTEICA -->
+    <section class="step-card" id="step-3">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 3 de 8</span>
+          <h2 class="step-heading">Prescripción Proteica y Relación Kcal NP / g N₂</h2>
+          <p class="step-subtitle">Defina el aporte proteico por kilogramo de peso mediante presets por patología o ajuste fino, y evalúe el semáforo metabólico de calorías no proteicas por gramo de nitrógeno.</p>
+        </div>
+        <span class="chip" id="p3-semaforo-chip" data-status="ok">Estrés moderado (121:1)</span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-prot-presets">Presets clínicos por patología</span>
+        <div class="preset-row" id="prot-presets" role="group" aria-labelledby="lbl-prot-presets">
+          <button type="button" class="preset-btn" data-gkg="0.6" onclick="setProtPreset(0.6, this)">ERC sin diálisis (0.6)</button>
+          <button type="button" class="preset-btn" data-gkg="1.0" onclick="setProtPreset(1.0, this)">Mantenimiento (1.0)</button>
+          <button type="button" class="preset-btn active" data-gkg="1.2" onclick="setProtPreset(1.2, this)">Hospitalización (1.2)</button>
+          <button type="button" class="preset-btn" data-gkg="1.4" onclick="setProtPreset(1.4, this)">Cáncer / Estrés mod. (1.4)</button>
+          <button type="button" class="preset-btn" data-gkg="1.5" onclick="setProtPreset(1.5, this)">Sepsis / Ventilador / ERC c/ diálisis (1.5)</button>
+          <button type="button" class="preset-btn" data-gkg="1.8" onclick="setProtPreset(1.8, this)">Politrauma / Crítico (1.8)</button>
+          <button type="button" class="preset-btn" data-gkg="2.0" onclick="setProtPreset(2.0, this)">Quemados (2.0)</button>
+        </div>
+      </div>
+
+      <div class="two-col-split">
+        <div class="inset-panel">
+          <div class="field">
+            <label for="slider-prot">Aporte proteico prescrito (g / kg / día)</label>
+            <div class="slider-number-pair">
+              <input type="range" id="slider-prot" min="0.5" max="2.5" step="0.05" value="1.2" oninput="syncProtFromSlider(this.value)">
+              <input type="number" id="in-prot" min="0.5" max="2.5" step="0.05" value="1.2" oninput="syncProtFromNumber(this.value)">
+            </div>
+            <span class="field-hint">Límite clínico habitual: no exceder 2.5 g/kg/día. Factor de conversión: 1 g N₂ = 6.25 g proteína.</span>
+          </div>
+
+          <div class="metric-row">
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Proteína Total Meta</span>
+              <span class="mini-metric-val" id="p3-prot-g">84.0 g/d</span>
+              <span class="field-hint" id="p3-prot-kcal">336 kcal (17.2% VET)</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Gramos de Nitrógeno (g N₂)</span>
+              <span class="mini-metric-val" id="p3-gn2">13.44 g N₂</span>
+              <span class="field-hint">g Proteína ÷ 6.25</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Calorías No Proteicas (Kcal NP)</span>
+              <span class="mini-metric-val" id="p3-kcal-np">1,614 kcal</span>
+              <span class="field-hint">VET Meta − Kcal Proteicas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inset-panel">
+          <div class="kpi-label">
+            <span>Semáforo de Relación Kcal NP / g N₂</span>
+            <strong id="p3-ratio-val" style="color: var(--on-surface); font-size: 1rem;">120 : 1</strong>
+          </div>
+          <svg id="svg-npn2-semaforo" class="range-svg" viewBox="0 0 540 80" aria-label="Semáforo de relación calorías no proteicas por gramo de nitrógeno"></svg>
+          <div class="callout" id="p3-semaforo-callout" data-status="ok">
+            <strong id="p3-semaforo-title">Zona de estrés moderado (101–130 : 1)</strong>
+            <span id="p3-semaforo-desc">Relación adecuada para hospitalización o cirugía; previene catabolismo proteico y favorece síntesis tisular.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 4: CUADRO DE DISTRIBUCIÓN DE MACRONUTRIENTES -->
+    <section class="step-card" id="step-4">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 4 de 8</span>
+          <h2 class="step-heading">Cuadro de Distribución de Macronutrientes</h2>
+          <p class="step-subtitle">Comparación directa entre la <strong>META</strong> terapéutica calculada (VET, Kcal, Gramos y g/kg/d) y el aporte real de la nutrición enteral seleccionada en el Paso 5.</p>
+        </div>
+        <span class="chip" id="p4-adeq-badge" data-status="ok">Adecuación energética: 100%</span>
+      </div>
+
+      <div class="inset-panel">
+        <div class="field">
+          <label for="slider-hco-np">Distribución de Calorías No Proteicas (Hidratos de Carbono vs. Lípidos)</label>
+          <div class="slider-number-pair">
+            <input type="range" id="slider-hco-np" min="30" max="75" step="1" value="60" oninput="syncHcoNpFromSlider(this.value)">
+            <input type="number" id="in-hco-np" min="30" max="75" step="1" value="60" oninput="syncHcoNpFromNumber(this.value)">
+          </div>
+          <div class="kpi-label" style="margin-top: var(--space-xs);">
+            <span id="p4-hco-np-lbl">HCO: 60% de Kcal NP</span>
+            <span id="p4-lip-np-lbl">Lípidos: 40% de Kcal NP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Nutriente</th>
+              <th colspan="4" class="meta-col-header" style="text-align: center;">META (Recomendado)</th>
+              <th colspan="4" style="text-align: center;">Aportado por Fórmula</th>
+              <th rowspan="2" class="num">Adecuación</th>
+            </tr>
+            <tr>
+              <th class="num meta-col-header">% VET</th>
+              <th class="num meta-col-header">Kcal</th>
+              <th class="num meta-col-header">Gramos</th>
+              <th class="num meta-col-header">g/kg/d</th>
+              <th class="num">% VET</th>
+              <th class="num">Kcal</th>
+              <th class="num">Gramos</th>
+              <th class="num">g/kg/d</th>
+            </tr>
+          </thead>
+          <tbody id="p4-macro-tbody">
+            <!-- Renderizado por JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inset-panel">
+        <div class="kpi-label">
+          <span>Comparativo visual: META vs. Aportado (kcal/día)</span>
+          <span id="p4-mode-indicator">Modo activo: Fórmula Comercial</span>
+        </div>
+        <svg id="svg-macro-compare" class="range-svg" viewBox="0 0 680 140" aria-label="Comparación gráfica de energía y macronutrientes entre meta y aportado"></svg>
+      </div>
+    </section>
+
+    <!-- PASO 5: TIPO DE NUTRICIÓN ENTERAL -->
+    <section class="step-card" id="step-5">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 5 de 8</span>
+          <h2 class="step-heading">Tipo de Nutrición Enteral</h2>
+          <p class="step-subtitle">Seleccione entre el catálogo de 20 fórmulas comerciales disponibles en México o diseñe un licuado artesanal basado en el SMAE 5ª Ed. con módulo proteico integrado.</p>
+        </div>
+        <div class="seg-group" role="group" aria-label="Modalidad de nutrición enteral">
+          <button type="button" class="seg-btn active" id="btn-mode-comercial" onclick="setNutritionMode('comercial')">Fórmula Comercial (20)</button>
+          <button type="button" class="seg-btn" id="btn-mode-artesanal" onclick="setNutritionMode('artesanal')">Artesanal (SMAE 5ª Ed.)</button>
+        </div>
+      </div>
+
+      <!-- MODO COMERCIAL -->
+      <div id="panel-comercial">
+        <div class="catalog-controls" style="margin-bottom: var(--space-md);">
+          <div class="field">
+            <label for="in-formula-search">Buscar fórmula comercial</label>
+            <input type="text" id="in-formula-search" placeholder="Buscar por nombre, marca o indicación…" oninput="renderFormulaCatalog()">
+          </div>
+          <div class="field">
+            <label for="sel-formula-cat">Filtrar por categoría clínica</label>
+            <select id="sel-formula-cat" onchange="renderFormulaCatalog()">
+              <option value="Todas">Todas las categorías (20)</option>
+              <option value="Estándar">Polimérica Estándar</option>
+              <option value="Hipercalórica / Hiperproteica">Hipercalórica / Hiperproteica</option>
+              <option value="Control Glucémico">Control Glucémico</option>
+              <option value="Renal">Renal</option>
+              <option value="Pulmonar">Pulmonar</option>
+              <option value="Semielemental / Elemental">Semielemental / Elemental</option>
+              <option value="Especializada">Oncológica / Hepática</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formula-grid" id="formula-catalog-grid">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <div class="inset-panel" style="margin-top: var(--space-md);">
+          <div class="two-col-split">
+            <div class="field">
+              <label for="in-vol-comercial">Volumen diario prescrito de fórmula (mL/24 h)</label>
+              <div class="slider-number-pair">
+                <input type="range" id="slider-vol-comercial" min="250" max="3000" step="10" value="1500" oninput="syncVolComercialFromSlider(this.value)">
+                <input type="number" id="in-vol-comercial" min="100" max="4000" step="10" value="1500" oninput="syncVolComercialFromNumber(this.value)">
+              </div>
+              <div class="preset-row" style="margin-top: var(--space-xs);">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="autoFitComercial('vet')">Ajustar a VET Meta</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="autoFitComercial('prot')">Ajustar a Meta Proteica</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="in-com-mod-g">Módulo proteico adicional opcional (g de polvo/d)</label>
+              <div class="form-grid">
+                <select id="sel-com-mod-type" onchange="recalculateAll()">
+                  <option value="caseinato">Caseinato de Calcio (90% prot)</option>
+                  <option value="propass">Propass / Suero lácteo (78% prot)</option>
+                </select>
+                <input type="number" id="in-com-mod-g" min="0" max="150" step="1" value="0" oninput="recalculateAll()">
+              </div>
+              <span class="field-hint">Útil si la fórmula cubre calorías pero requiere refuerzo proteico sin aumentar volumen calórico excesivo.</span>
+            </div>
+          </div>
+
+          <div class="metric-row" id="comercial-summary-row">
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Fórmula seleccionada</span>
+              <span class="mini-metric-val" id="p5-com-name" style="font-size: 1rem;">Ensure Estándar (1.0)</span>
+              <span class="field-hint" id="p5-com-lab">Abbott · Polimérica Estándar</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Envases / Presentaciones</span>
+              <span class="mini-metric-val" id="p5-com-units">6.3 envases</span>
+              <span class="field-hint" id="p5-com-pres">Base 237 mL</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Osmolaridad / Fibra</span>
+              <span class="mini-metric-val" id="p5-com-osm">370 mOsm/L</span>
+              <span class="field-hint" id="p5-com-fibra">Fibra: 0.0 g/d</span>
+            </div>
+            <div class="mini-metric" data-status="ok">
+              <span class="mini-metric-lbl">Agua Libre de la Fórmula</span>
+              <span class="mini-metric-val" id="p5-com-agua">1,275 mL</span>
+              <span class="field-hint" id="p5-com-agua-pct">85% contenido hídrico</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODO ARTESANAL (SMAE 5ª ED.) -->
+      <div id="panel-artesanal" class="hidden">
+        <div class="inset-panel" style="margin-bottom: var(--space-md);">
+          <div class="form-grid">
+            <div class="field">
+              <label for="in-art-vol">Volumen final preparado del licuado (mL/24 h)</label>
+              <input type="number" id="in-art-vol" min="300" max="3500" step="50" value="1500" oninput="recalculateAll()">
+              <span class="field-hint">Volumen total tras licuar y colar con agua hervida/purificada.</span>
+            </div>
+            <div class="field">
+              <label for="in-art-agua-pct">% Agua libre estimada del licuado</label>
+              <input type="number" id="in-art-agua-pct" min="60" max="92" step="1" value="84" oninput="recalculateAll()">
+              <span class="field-hint">Habitual en mezclas ~1.0 kcal/mL: 82–85%.</span>
+            </div>
+            <div class="field">
+              <span class="field-label">Ajuste rápido de volumen</span>
+              <button type="button" class="btn btn-secondary" onclick="matchArtesanalVolToKcal()">Ajustar a ~1.0 kcal/mL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Grupo de Alimentos (SMAE 5ª Ed.)</th>
+                <th class="num">Equivalentes</th>
+                <th class="num">Kcal</th>
+                <th class="num">Proteínas (g)</th>
+                <th class="num">Lípidos (g)</th>
+                <th class="num">HCO (g)</th>
+              </tr>
+            </thead>
+            <tbody id="smae-tbody">
+              <!-- Renderizado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 6: CÁLCULO HÍDRICO Y AGUA LIBRE -->
+    <section class="step-card" id="step-6">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 6 de 8</span>
+          <h2 class="step-heading">Cálculo Hídrico y Agua Libre</h2>
+          <p class="step-subtitle">Determine el requerimiento hídrico total del paciente, reste el agua libre aportada por la fórmula enteral y calcule los lavados de sonda necesarios.</p>
+        </div>
+        <span class="chip" id="p6-agua-chip" data-status="info">Agua adicional: 600 mL/d</span>
+      </div>
+
+      <div class="two-col-split">
+        <div class="inset-panel">
+          <div class="field">
+            <span class="field-label" id="lbl-hid-method">Método de cálculo hídrico</span>
+            <div class="seg-group" role="group" aria-labelledby="lbl-hid-method">
+              <button type="button" class="seg-btn active" id="btn-hid-kg" onclick="setHidricoMethod('kg')">Por peso (mL / kg)</button>
+              <button type="button" class="seg-btn" id="btn-hid-kcal" onclick="setHidricoMethod('kcal')">Por caloría (mL / kcal)</button>
+            </div>
+          </div>
+
+          <div class="field" id="hid-kg-control">
+            <label for="slider-hid-kg">Requerimiento por kg de peso (mL/kg/día)</label>
+            <div class="slider-number-pair">
+              <input type="range" id="slider-hid-kg" min="20" max="45" step="1" value="35" oninput="syncHidKgFromSlider(this.value)">
+              <input type="number" id="in-hid-kg" min="15" max="50" step="1" value="35" oninput="syncHidKgFromNumber(this.value)">
+            </div>
+            <div class="preset-row" style="margin-top: var(--space-xs);">
+              <button type="button" class="preset-btn" onclick="setHidKgPreset(25)">Restricción (25)</button>
+              <button type="button" class="preset-btn" onclick="setHidKgPreset(30)">Anciano (30)</button>
+              <button type="button" class="preset-btn active" onclick="setHidKgPreset(35)">Adulto estándar (35)</button>
+              <button type="button" class="preset-btn" onclick="setHidKgPreset(40)">Pérdidas altas (40)</button>
+            </div>
+          </div>
+
+          <div class="field hidden" id="hid-kcal-control">
+            <label for="slider-hid-kcal">Requerimiento por kcal administrada (mL/kcal)</label>
+            <div class="slider-number-pair">
+              <input type="range" id="slider-hid-kcal" min="0.8" max="1.5" step="0.05" value="1.0" oninput="syncHidKcalFromSlider(this.value)">
+              <input type="number" id="in-hid-kcal" min="0.5" max="1.8" step="0.05" value="1.0" oninput="syncHidKcalFromNumber(this.value)">
+            </div>
+            <span class="field-hint">Útil en pacientes sin restricción hídrica (1.0 a 1.5 mL por kcal administrada).</span>
+          </div>
+
+          <div class="field">
+            <label for="in-lavados-n">Número de lavados de sonda al día (flushes)</label>
+            <input type="number" id="in-lavados-n" min="1" max="12" step="1" value="6" oninput="recalculateAll()">
+          </div>
+        </div>
+
+        <div class="inset-panel">
+          <div class="metric-row">
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Requerimiento Hídrico Total</span>
+              <span class="mini-metric-val" id="p6-req-total">2,450 mL/d</span>
+              <span class="field-hint" id="p6-req-sub">35 mL/kg × 70.0 kg</span>
+            </div>
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Agua Libre de la Fórmula</span>
+              <span class="mini-metric-val" id="p6-agua-formula">1,275 mL/d</span>
+              <span class="field-hint" id="p6-agua-formula-pct">85% del volumen enteral</span>
+            </div>
+            <div class="mini-metric" id="p6-agua-extra-box" data-status="ok">
+              <span class="mini-metric-lbl">Agua Libre Adicional</span>
+              <span class="mini-metric-val" id="p6-agua-extra">1,175 mL/d</span>
+              <span class="field-hint" id="p6-agua-extra-sub">6 tomas de ~196 mL</span>
+            </div>
+          </div>
+
+          <div class="callout" id="p6-callout" data-status="info">
+            <strong>Pauta de hidratación y permeabilidad:</strong>
+            <span id="p6-callout-text">Administrar 196 mL de agua estéril/purificada cada 4 horas (6 tomas/día) para cubrir el déficit hídrico y mantener permeable la sonda.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 7: VÍA DE ACCESO Y MODALIDAD DE INFUSIÓN -->
+    <section class="step-card" id="step-7">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 7 de 8</span>
+          <h2 class="step-heading">Vía de Acceso y Modalidad de Infusión</h2>
+          <p class="step-subtitle">Configure la vía enteral y el esquema de infusión (Continua, Cíclica o Bolos) con cálculo automático de velocidad en mL/h o volumen por toma.</p>
+        </div>
+        <span class="chip" id="p7-rate-chip" data-status="info">81 mL/h</span>
+      </div>
+
+      <div class="two-col-split">
+        <div class="inset-panel">
+          <div class="field">
+            <label for="sel-via">Vía de acceso enteral</label>
+            <select id="sel-via" onchange="recalculateAll()">
+              <option value="Sonda Nasogástrica (SNG)">Sonda Nasogástrica (SNG) — Acceso gástrico corto plazo</option>
+              <option value="Sonda Nasoyeyunal (SNY)">Sonda Nasoyeyunal (SNY) — Acceso pospilórico corto plazo</option>
+              <option value="Gastrostomía (PEG)">Gastrostomía Endoscópica (PEG) — Gástrico largo plazo</option>
+              <option value="Yeyunostomía">Yeyunostomía — Pospilórico largo plazo</option>
+              <option value="Vía Oral (Suplementación)">Vía Oral — Suplementación / Licuado oral</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-inf-mode">Modalidad de infusión</span>
+            <div class="seg-group" role="group" aria-labelledby="lbl-inf-mode">
+              <button type="button" class="seg-btn active" id="btn-inf-continua" onclick="setInfusionMode('continua')">Continua</button>
+              <button type="button" class="seg-btn" id="btn-inf-ciclica" onclick="setInfusionMode('ciclica')">Cíclica</button>
+              <button type="button" class="seg-btn" id="btn-inf-bolos" onclick="setInfusionMode('bolos')">Bolos</button>
+            </div>
+          </div>
+
+          <div id="inf-params-continua" class="form-grid">
+            <div class="field">
+              <label for="in-horas-continua">Horas de infusión al día</label>
+              <input type="number" id="in-horas-continua" min="16" max="24" step="1" value="24" oninput="recalculateAll()">
+            </div>
+            <div class="field">
+              <label for="in-inicio-continua">Inicio sugerido (mL/h)</label>
+              <input type="number" id="in-inicio-continua" min="10" max="60" step="5" value="25" oninput="recalculateAll()">
+            </div>
+          </div>
+
+          <div id="inf-params-ciclica" class="form-grid hidden">
+            <div class="field">
+              <label for="in-horas-ciclica">Duración del ciclo (horas/día)</label>
+              <input type="number" id="in-horas-ciclica" min="6" max="18" step="1" value="12" oninput="recalculateAll()">
+            </div>
+            <div class="field">
+              <label for="in-hora-inicio">Hora de inicio</label>
+              <input type="time" id="in-hora-inicio" value="20:00" oninput="recalculateAll()">
+            </div>
+          </div>
+
+          <div id="inf-params-bolos" class="form-grid hidden">
+            <div class="field">
+              <label for="in-num-bolos">Número de tomas / bolos al día</label>
+              <input type="number" id="in-num-bolos" min="2" max="10" step="1" value="5" oninput="recalculateAll()">
+            </div>
+            <div class="field">
+              <label for="in-min-bolo">Tiempo por bolo (min)</label>
+              <input type="number" id="in-min-bolo" min="10" max="45" step="5" value="20" oninput="recalculateAll()">
+            </div>
+          </div>
+        </div>
+
+        <div class="inset-panel">
+          <div class="metric-row">
+            <div class="mini-metric" data-status="info">
+              <span class="mini-metric-lbl">Volumen Total Enteral</span>
+              <span class="mini-metric-val" id="p7-vol-total">1,500 mL/d</span>
+            </div>
+            <div class="mini-metric" id="p7-rate-box" data-status="ok">
+              <span class="mini-metric-lbl" id="p7-rate-lbl">Velocidad de Infusión</span>
+              <span class="mini-metric-val" id="p7-rate-val">63 mL/h</span>
+              <span class="field-hint" id="p7-rate-sub">21 gotas/min (macrogoteo 20 gts/mL)</span>
+            </div>
+          </div>
+
+          <div class="callout" id="p7-safety-callout" data-status="ok">
+            <strong id="p7-safety-title">Esquema compatible con la vía seleccionada</strong>
+            <span id="p7-safety-text">Mantener cabecera elevada a 30–45° durante la infusión y hasta 30 min posteriores.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 8: ORDEN FORMAL DE NUTRICIÓN ENTERAL -->
+    <section class="step-card" id="step-8">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-kicker">Paso 8 de 8</span>
+          <h2 class="step-heading">Orden Formal de Nutrición Enteral</h2>
+          <p class="step-subtitle">Prescripción estructurada lista para copiar al expediente clínico, imprimir o descargar en texto plano.</p>
+        </div>
+        <div class="header-actions order-actions">
+          <button type="button" class="btn btn-secondary" onclick="copyFormalOrder()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Orden
+          </button>
+          <button type="button" class="btn btn-primary" onclick="printFormalOrder()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir Orden
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="downloadOrderTxt()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar TXT
+          </button>
+        </div>
+      </div>
+
+      <div class="inline-feedback" id="order-feedback" aria-live="polite"></div>
+
+      <div class="order-sheet" id="formal-order-sheet">
+        <!-- Renderizado por JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CATÁLOGO DE 20 FÓRMULAS COMERCIALES DISPONIBLES EN MÉXICO
+    // Valores expresados por 1000 mL (1 Litro) para cálculo exacto proporcional
+    // =========================================================================
+    const FORMULAS_MEXICO = [
+      { id: `ensure_std`, nombre: `Ensure Estándar (1.0)`, lab: `Abbott`, cat: `Estándar`, kcalMl: 1.0, protL: 37.2, hcoL: 135.6, lipL: 32.8, fibraL: 0, aguaPct: 85, osm: 370, presMl: 237 },
+      { id: `ensure_plus`, nombre: `Ensure Plus (1.5)`, lab: `Abbott`, cat: `Hipercalórica / Hiperproteica`, kcalMl: 1.5, protL: 54.9, hcoL: 200.0, lipL: 49.2, fibraL: 0, aguaPct: 76, osm: 670, presMl: 237 },
+      { id: `ensure_adv`, nombre: `Ensure Advance / HMB (1.5)`, lab: `Abbott`, cat: `Hipercalórica / Hiperproteica`, kcalMl: 1.5, protL: 84.4, hcoL: 185.6, lipL: 46.4, fibraL: 12.6, aguaPct: 76, osm: 550, presMl: 237 },
+      { id: `glucerna_10`, nombre: `Glucerna 1.0`, lab: `Abbott`, cat: `Control Glucémico`, kcalMl: 1.0, protL: 41.8, hcoL: 95.6, lipL: 54.4, fibraL: 14.4, aguaPct: 85, osm: 355, presMl: 237 },
+      { id: `glucerna_15`, nombre: `Glucerna 1.5`, lab: `Abbott`, cat: `Control Glucémico`, kcalMl: 1.5, protL: 82.5, hcoL: 133.1, lipL: 75.0, fibraL: 16.0, aguaPct: 76, osm: 680, presMl: 237 },
+      { id: `nepro_hp`, nombre: `Nepro HP (1.8)`, lab: `Abbott`, cat: `Renal`, kcalMl: 1.8, protL: 81.0, hcoL: 147.4, lipL: 96.0, fibraL: 12.6, aguaPct: 73, osm: 745, presMl: 237 },
+      { id: `nepro_lp`, nombre: `Nepro LP (1.8)`, lab: `Abbott`, cat: `Renal`, kcalMl: 1.8, protL: 45.0, hcoL: 185.0, lipL: 96.0, fibraL: 12.6, aguaPct: 73, osm: 745, presMl: 237 },
+      { id: `pulmocare`, nombre: `Pulmocare (1.5)`, lab: `Abbott`, cat: `Pulmonar`, kcalMl: 1.5, protL: 62.6, hcoL: 105.7, lipL: 93.3, fibraL: 0, aguaPct: 78, osm: 475, presMl: 237 },
+      { id: `alitraq`, nombre: `Alitraq (1.0)`, lab: `Abbott`, cat: `Semielemental / Elemental`, kcalMl: 1.0, protL: 52.5, hcoL: 165.0, lipL: 15.5, fibraL: 0, aguaPct: 85, osm: 575, presMl: 300 },
+      { id: `osmolite_10`, nombre: `Osmolite 1.0`, lab: `Abbott`, cat: `Estándar`, kcalMl: 1.0, protL: 40.0, hcoL: 135.6, lipL: 34.0, fibraL: 0, aguaPct: 84, osm: 300, presMl: 1000 },
+      { id: `osmolite_15`, nombre: `Osmolite 1.5`, lab: `Abbott`, cat: `Hipercalórica / Hiperproteica`, kcalMl: 1.5, protL: 62.7, hcoL: 195.8, lipL: 49.1, fibraL: 0, aguaPct: 76, osm: 510, presMl: 1000 },
+      { id: `jevity_12`, nombre: `Jevity 1.2 (con fibra)`, lab: `Abbott`, cat: `Estándar`, kcalMl: 1.2, protL: 55.5, hcoL: 169.4, lipL: 39.3, fibraL: 18.0, aguaPct: 81, osm: 450, presMl: 1000 },
+      { id: `peptamen`, nombre: `Peptamen Estándar (1.0)`, lab: `Nestlé`, cat: `Semielemental / Elemental`, kcalMl: 1.0, protL: 40.0, hcoL: 127.0, lipL: 39.0, fibraL: 0, aguaPct: 85, osm: 270, presMl: 250 },
+      { id: `peptamen_hp`, nombre: `Peptamen Intense HP (1.0)`, lab: `Nestlé`, cat: `Semielemental / Elemental`, kcalMl: 1.0, protL: 92.0, hcoL: 76.0, lipL: 38.0, fibraL: 0, aguaPct: 84, osm: 345, presMl: 1000 },
+      { id: `fresubin_orig`, nombre: `Fresubin Original (1.0)`, lab: `Fresenius Kabi`, cat: `Estándar`, kcalMl: 1.0, protL: 38.0, hcoL: 138.0, lipL: 34.0, fibraL: 0, aguaPct: 84, osm: 220, presMl: 500 },
+      { id: `fresubin_hp`, nombre: `Fresubin HP Energy (1.5)`, lab: `Fresenius Kabi`, cat: `Hipercalórica / Hiperproteica`, kcalMl: 1.5, protL: 75.0, hcoL: 170.0, lipL: 58.0, fibraL: 0, aguaPct: 79, osm: 300, presMl: 500 },
+      { id: `supportan`, nombre: `Supportan (1.5)`, lab: `Fresenius Kabi`, cat: `Especializada`, kcalMl: 1.5, protL: 100.0, hcoL: 124.0, lipL: 67.0, fibraL: 15.0, aguaPct: 76, osm: 435, presMl: 200 },
+      { id: `enterex_std`, nombre: `Enterex Estándar (1.0)`, lab: `Victus`, cat: `Estándar`, kcalMl: 1.0, protL: 37.0, hcoL: 136.0, lipL: 34.0, fibraL: 0, aguaPct: 85, osm: 330, presMl: 237 },
+      { id: `enterex_hep`, nombre: `Enterex Hepatic (1.2)`, lab: `Victus`, cat: `Especializada`, kcalMl: 1.2, protL: 44.0, hcoL: 205.0, lipL: 22.0, fibraL: 0, aguaPct: 80, osm: 460, presMl: 425 },
+      { id: `novasource_ren`, nombre: `Novasource Renal (2.0)`, lab: `Nestlé`, cat: `Renal`, kcalMl: 2.0, protL: 90.7, hcoL: 183.0, lipL: 100.0, fibraL: 0, aguaPct: 70, osm: 800, presMl: 237 }
+    ];
+
+    // =========================================================================
+    // GRUPOS DE EQUIVALENTES SMAE 5ª ED. + MÓDULO PROTEICO
+    // =========================================================================
+    const SMAE_GROUPS = [
+      { id: `verduras`, nombre: `Verduras`, kcal: 25, prot: 2, lip: 0, hco: 4, defaultQty: 2 },
+      { id: `frutas`, nombre: `Frutas`, kcal: 60, prot: 0, lip: 0, hco: 15, defaultQty: 3 },
+      { id: `cereales_sg`, nombre: `Cereales y tubérculos s/g`, kcal: 70, prot: 2, lip: 0, hco: 15, defaultQty: 6 },
+      { id: `cereales_cg`, nombre: `Cereales y tubérculos c/g`, kcal: 115, prot: 2, lip: 5, hco: 15, defaultQty: 0 },
+      { id: `leguminosas`, nombre: `Leguminosas`, kcal: 120, prot: 8, lip: 1, hco: 20, defaultQty: 1 },
+      { id: `aoa_muybajo`, nombre: `AOA Muy bajo aporte grasa`, kcal: 40, prot: 7, lip: 1, hco: 0, defaultQty: 4 },
+      { id: `aoa_bajo`, nombre: `AOA Bajo aporte grasa`, kcal: 55, prot: 7, lip: 3, hco: 0, defaultQty: 0 },
+      { id: `aoa_mod`, nombre: `AOA Moderado aporte grasa`, kcal: 75, prot: 7, lip: 5, hco: 0, defaultQty: 0 },
+      { id: `leche_desc`, nombre: `Leche Descremada`, kcal: 95, prot: 9, lip: 2, hco: 12, defaultQty: 2 },
+      { id: `leche_semi`, nombre: `Leche Semidescremada`, kcal: 110, prot: 9, lip: 4, hco: 12, defaultQty: 0 },
+      { id: `leche_ent`, nombre: `Leche Entera`, kcal: 150, prot: 9, lip: 8, hco: 12, defaultQty: 0 },
+      { id: `aceites_sp`, nombre: `Aceites y grasas s/p`, kcal: 45, prot: 0, lip: 5, hco: 0, defaultQty: 7 },
+      { id: `aceites_cp`, nombre: `Aceites y grasas c/p`, kcal: 70, prot: 3, lip: 5, hco: 3, defaultQty: 0 },
+      { id: `azucares_sg`, nombre: `Azúcares sin grasa`, kcal: 40, prot: 0, lip: 0, hco: 10, defaultQty: 2 }
+    ];
+
+    const PROTEIN_MODULES = {
+      caseinato: { nombre: `Caseinato de Calcio (10 g = 1 eq)`, kcal: 36, prot: 9.0, lip: 0.0, hco: 0.0, gramPorEq: 10 },
+      propass: { nombre: `Propass / Suero Lácteo (6.4 g = 1 medida)`, kcal: 24, prot: 5.0, lip: 0.2, hco: 0.5, gramPorEq: 6.4 },
+      aislado: { nombre: `Proteína Aislada 100% (10 g = 1 eq)`, kcal: 40, prot: 10.0, lip: 0.0, hco: 0.0, gramPorEq: 10 }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    function getDefaultState() {
+      const smaeInit = {};
+      SMAE_GROUPS.forEach(function(g) { smaeInit[g.id] = g.defaultQty; });
+      return {
+        sexo: `M`,
+        edad: 45,
+        pesoActual: 70,
+        tallaCm: 170,
+        pesoBase: `auto`,
+        eqId: `mifflin`,
+        feSel: `1.20`,
+        feVal: 1.20,
+        faSel: `1.00`,
+        faVal: 1.00,
+        kcalKg: 25,
+        protGKg: 1.20,
+        hcoNpPct: 60,
+        nutritionMode: `comercial`,
+        formulaId: `ensure_std`,
+        volComercial: 1950,
+        comModType: `caseinato`,
+        comModG: 0,
+        artVol: 1500,
+        artAguaPct: 84,
+        smaeQty: smaeInit,
+        artModType: `caseinato`,
+        artModQty: 2,
+        hidMethod: `kg`,
+        hidKg: 35,
+        hidKcal: 1.0,
+        lavadosN: 6,
+        viaAcceso: `Sonda Nasogástrica (SNG)`,
+        infMode: `continua`,
+        horasContinua: 24,
+        inicioContinua: 25,
+        horasCiclica: 12,
+        horaInicioCiclica: `20:00`,
+        numBolos: 5,
+        minBolo: 20
+      };
+    }
+
+    let appState = getDefaultState();
+    let lastComputed = null;
+    let saveTimer = null;
+
+    // =========================================================================
+    // PERSISTENCIA CON NOTEBOOK APP API
+    // =========================================================================
+    function scheduleSaveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async function() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          try {
+            await window.notebookAppApi.setAppState(appState);
+          } catch (e) {
+            // Silently ignore if host refuses
+          }
+        }
+      }, 250);
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            const def = getDefaultState();
+            appState = Object.assign({}, def, saved);
+            appState.smaeQty = Object.assign({}, def.smaeQty, saved.smaeQty || {});
+          }
+        } catch (e) {
+          // Fallback to default
+        }
+      }
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y DOM
+    // =========================================================================
+    function fmt(n, dec) {
+      const d = (typeof dec === 'number') ? dec : 1;
+      if (!isFinite(n)) return `0`;
+      return Number(n).toLocaleString('es-MX', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+      });
+    }
+
+    function fmtInt(n) {
+      if (!isFinite(n)) return `0`;
+      return Math.round(n).toLocaleString('es-MX');
+    }
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setAttr(id, attr, val) {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute(attr, val);
+    }
+
+    function clampNum(val, min, max, fallback) {
+      const n = parseFloat(val);
+      if (!isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function scrollToStep(stepId) {
+      const el = document.getElementById(stepId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO CLÍNICO COMPLETO
+    // =========================================================================
+    function computeAll() {
+      const sexo = appState.sexo;
+      const edad = clampNum(appState.edad, 18, 110, 45);
+      const pesoActual = clampNum(appState.pesoActual, 25, 280, 70);
+      const tallaCm = clampNum(appState.tallaCm, 120, 220, 170);
+      const tallaM = tallaCm / 100;
+
+      // Paso 1: Antropometría
+      const imc = pesoActual / (tallaM * tallaM);
+      let imcClass = `Eutrófico`;
+      let imcStatus = `ok`;
+      if (imc < 18.5) { imcClass = `Bajo Peso`; imcStatus = `alert`; }
+      else if (imc < 25) { imcClass = `Eutrófico`; imcStatus = `ok`; }
+      else if (imc < 30) { imcClass = `Sobrepeso`; imcStatus = `warn`; }
+      else if (imc < 35) { imcClass = `Obesidad I`; imcStatus = `warn`; }
+      else if (imc < 40) { imcClass = `Obesidad II`; imcStatus = `alert`; }
+      else { imcClass = `Obesidad III`; imcStatus = `alert`; }
+
+      const piFactor = (sexo === `M`) ? 23 : 21.3;
+      const pesoIdeal = (tallaM * tallaM) * piFactor;
+      const hasPesoAjustado = imc >= 25;
+      const pesoAjustado = hasPesoAjustado ? (pesoIdeal + ((pesoActual - pesoIdeal) / 3)) : null;
+
+      let pesoCalculo = pesoActual;
+      let pesoCalculoLabel = `Peso Actual`;
+      if (appState.pesoBase === `auto`) {
+        if (hasPesoAjustado) {
+          pesoCalculo = pesoAjustado;
+          pesoCalculoLabel = `Peso Ajustado (automático IMC ≥ 25)`;
+        } else {
+          pesoCalculo = pesoActual;
+          pesoCalculoLabel = `Peso Actual (IMC < 25)`;
+        }
+      } else if (appState.pesoBase === `ajustado`) {
+        if (hasPesoAjustado) {
+          pesoCalculo = pesoAjustado;
+          pesoCalculoLabel = `Peso Ajustado`;
+        } else {
+          pesoCalculo = pesoActual;
+          pesoCalculoLabel = `Peso Actual (IMC < 25)`;
+        }
+      } else if (appState.pesoBase === `ideal`) {
+        pesoCalculo = pesoIdeal;
+        pesoCalculoLabel = `Peso Ideal`;
+      }
+
+      // Paso 2: Ecuaciones de Requerimiento Energético (GEB y GET = GEB * FE * FA)
+      const W = pesoCalculo;
+      const H = tallaCm;
+      const A = edad;
+      const fe = clampNum(appState.feVal, 0.8, 2.5, 1.2);
+      const fa = clampNum(appState.faVal, 0.8, 2.0, 1.0);
+      const kcalKg = clampNum(appState.kcalKg, 15, 45, 25);
+
+      const gebMifflin = (10 * W) + (6.25 * H) - (5 * A) + (sexo === `M` ? 5 : -161);
+      const gebHarris = (sexo === `M`)
+        ? (66.47 + (13.75 * W) + (5 * H) - (6.74 * A))
+        : (655.1 + (9.56 * W) + (1.85 * H) - (4.68 * A));
+      const gebFao = (sexo === `M`)
+        ? (A <= 30 ? (15.3 * W + 679) : (A <= 60 ? (11.6 * W + 879) : (13.5 * W + 487)))
+        : (A <= 30 ? (14.7 * W + 496) : (A <= 60 ? (8.7 * W + 829) : (10.5 * W + 596)));
+      const gebValencia = (sexo === `M`)
+        ? (A < 30 ? (13.37 * W + 747) : (A < 60 ? (13.08 * W + 693) : (14.21 * W + 429)))
+        : (A < 30 ? (11.02 * W + 679) : (A < 60 ? (10.92 * W + 677) : (10.98 * W + 520)));
+      const gebKcalKg = W * kcalKg;
+
+      const equations = [
+        { id: `mifflin`, nombre: `Mifflin-St Jeor`, sub: `Ecuación predictiva estándar`, geb: gebMifflin, get: gebMifflin * fe * fa },
+        { id: `harris`, nombre: `Harris-Benedict`, sub: `Clásica clínica`, geb: gebHarris, get: gebHarris * fe * fa },
+        { id: `fao`, nombre: `FAO / OMS`, sub: `Por grupo etario`, geb: gebFao, get: gebFao * fe * fa },
+        { id: `valencia`, nombre: `Valencia`, sub: `Validada población mexicana`, geb: gebValencia, get: gebValencia * fe * fa },
+        { id: `kcalkg`, nombre: `Kcal / kg`, sub: `${fmtInt(kcalKg)} kcal/kg × FE × FA`, geb: gebKcalKg, get: gebKcalKg * fe * fa }
+      ];
+
+      const activeEq = equations.find(function(e) { return e.id === appState.eqId; }) || equations[0];
+      const vetMeta = activeEq.get;
+
+      // Paso 3: Prescripción Proteica y Semáforo Kcal NP / g N2
+      const protGKg = clampNum(appState.protGKg, 0.5, 2.5, 1.2);
+      const protMetaG = W * protGKg;
+      const protMetaKcal = protMetaG * 4;
+      const gN2 = protMetaG / 6.25;
+      const kcalNP = Math.max(0, vetMeta - protMetaKcal);
+      const ratioNPN2 = gN2 > 0 ? (kcalNP / gN2) : 0;
+
+      let semStatus = `ok`;
+      let semChipText = `${fmtInt(ratioNPN2)}:1`;
+      let semTitle = `Estrés moderado (101–130 : 1)`;
+      let semDesc = `Relación óptima para hospitalización o postoperatorio; favorece síntesis proteica.`;
+      if (ratioNPN2 < 80) {
+        semStatus = `alert`;
+        semTitle = `Catabólico / Estrés muy severo (< 80 : 1)`;
+        semDesc = `Aporte proteico muy concentrado respecto a calorías no proteicas; indicado solo en quemados o trauma crítico, vigilar función renal.`;
+      } else if (ratioNPN2 <= 100) {
+        semStatus = `info`;
+        semTitle = `Estrés severo / Sepsis (80–100 : 1)`;
+        semDesc = `Relación recomendada en paciente crítico, séptico o con alta respuesta catabólica.`;
+      } else if (ratioNPN2 <= 130) {
+        semStatus = `ok`;
+        semTitle = `Estrés moderado (101–130 : 1)`;
+        semDesc = `Equilibrio óptimo para paciente hospitalizado o quirúrgico; evita oxidación de aminoácidos.`;
+      } else if (ratioNPN2 <= 160) {
+        semStatus = `ok`;
+        semTitle = `Estrés leve / Mantenimiento (131–160 : 1)`;
+        semDesc = `Adecuado para mantenimiento nutricional en paciente estable sin agresión severa.`;
+      } else {
+        semStatus = `warn`;
+        semTitle = `Aporte proteico bajo / Relación renal (> 160 : 1)`;
+        semDesc = `Útil en restricción proteica renal conservadora; en pacientes estresados implica riesgo de balance nitrogenado negativo.`;
+      }
+
+      // Paso 4: Meta Macronutrientes
+      const hcoNpPct = clampNum(appState.hcoNpPct, 30, 75, 60);
+      const lipNpPct = 100 - hcoNpPct;
+      const hcoMetaKcal = kcalNP * (hcoNpPct / 100);
+      const hcoMetaG = hcoMetaKcal / 4;
+      const lipMetaKcal = kcalNP * (lipNpPct / 100);
+      const lipMetaG = lipMetaKcal / 9;
+
+      const meta = {
+        vet: vetMeta,
+        vetKg: vetMeta / W,
+        protPct: vetMeta > 0 ? (protMetaKcal / vetMeta) * 100 : 0,
+        protKcal: protMetaKcal,
+        protG: protMetaG,
+        protGKg: protGKg,
+        hcoPct: vetMeta > 0 ? (hcoMetaKcal / vetMeta) * 100 : 0,
+        hcoKcal: hcoMetaKcal,
+        hcoG: hcoMetaG,
+        hcoGKg: hcoMetaG / W,
+        lipPct: vetMeta > 0 ? (lipMetaKcal / vetMeta) * 100 : 0,
+        lipKcal: lipMetaKcal,
+        lipG: lipMetaG,
+        lipGKg: lipMetaG / W
+      };
+
+      // Paso 5: Aportado (Comercial o Artesanal)
+      let sup = {
+        kcal: 0, protG: 0, hcoG: 0, lipG: 0, fibraG: 0,
+        volTotalMl: 0, aguaLibreMl: 0, aguaPct: 84,
+        descCorta: ``, descDetalle: ``, osm: 0
+      };
+
+      if (appState.nutritionMode === `comercial`) {
+        const formula = FORMULAS_MEXICO.find(function(f) { return f.id === appState.formulaId; }) || FORMULAS_MEXICO[0];
+        const vol = clampNum(appState.volComercial, 100, 4000, 1500);
+        const factorL = vol / 1000;
+        const modType = PROTEIN_MODULES[appState.comModType] || PROTEIN_MODULES.caseinato;
+        const modG = clampNum(appState.comModG, 0, 150, 0);
+        const modEq = modG / modType.gramPorEq;
+
+        const fKcal = vol * formula.kcalMl;
+        const fProt = factorL * formula.protL;
+        const fHco = factorL * formula.hcoL;
+        const fLip = factorL * formula.lipL;
+        const fFibra = factorL * formula.fibraL;
+
+        const mKcal = modEq * modType.kcal;
+        const mProt = modEq * modType.prot;
+        const mHco = modEq * modType.hco;
+        const mLip = modEq * modType.lip;
+
+        sup.kcal = fKcal + mKcal;
+        sup.protG = fProt + mProt;
+        sup.hcoG = fHco + mHco;
+        sup.lipG = fLip + mLip;
+        sup.fibraG = fFibra;
+        sup.volTotalMl = vol;
+        sup.aguaPct = formula.aguaPct;
+        sup.aguaLibreMl = vol * (formula.aguaPct / 100);
+        sup.osm = formula.osm;
+        const envases = vol / formula.presMl;
+        sup.formula = formula;
+        sup.envases = envases;
+        sup.modG = modG;
+        sup.modName = modType.nombre.split(` (`)[0];
+        sup.descCorta = modG > 0
+          ? `${formula.nombre} (${fmtInt(vol)} mL) + ${fmtInt(modG)} g de ${sup.modName}`
+          : `${formula.nombre} (${fmtInt(vol)} mL / ${fmt(envases, 1)} envases)`;
+        sup.descDetalle = `${formula.nombre} (${formula.lab}), volumen de ${fmtInt(vol)} mL/día (${fmt(envases, 1)} unidades de ${formula.presMl} mL)` +
+          (modG > 0 ? ` + ${fmtInt(modG)} g de módulo proteico (${sup.modName}).` : `.`);
+      } else {
+        // Artesanal SMAE 5a Ed. + Módulo Proteico integrado
+        let sumKcal = 0, sumProt = 0, sumLip = 0, sumHco = 0;
+        const eqList = [];
+        SMAE_GROUPS.forEach(function(g) {
+          const q = clampNum(appState.smaeQty[g.id], 0, 30, 0);
+          if (q > 0) eqList.push(`${fmt(q, q % 1 === 0 ? 0 : 1)} ${g.nombre}`);
+          sumKcal += q * g.kcal;
+          sumProt += q * g.prot;
+          sumLip += q * g.lip;
+          sumHco += q * g.hco;
+        });
+
+        const artMod = PROTEIN_MODULES[appState.artModType] || PROTEIN_MODULES.caseinato;
+        const artModQty = clampNum(appState.artModQty, 0, 20, 0);
+        const modKcal = artModQty * artMod.kcal;
+        const modProt = artModQty * artMod.prot;
+        const modLip = artModQty * artMod.lip;
+        const modHco = artModQty * artMod.hco;
+
+        sumKcal += modKcal;
+        sumProt += modProt;
+        sumLip += modLip;
+        sumHco += modHco;
+
+        const artVol = clampNum(appState.artVol, 300, 3500, 1500);
+        const artAguaPct = clampNum(appState.artAguaPct, 60, 92, 84);
+
+        sup.kcal = sumKcal;
+        sup.protG = sumProt;
+        sup.hcoG = sumHco;
+        sup.lipG = sumLip;
+        sup.fibraG = (clampNum(appState.smaeQty.verduras, 0, 30, 0) * 2.5) +
+                     (clampNum(appState.smaeQty.frutas, 0, 30, 0) * 2.5) +
+                     (clampNum(appState.smaeQty.leguminosas, 0, 30, 0) * 6.0);
+        sup.volTotalMl = artVol;
+        sup.aguaPct = artAguaPct;
+        sup.aguaLibreMl = artVol * (artAguaPct / 100);
+        sup.artMod = artMod;
+        sup.artModQty = artModQty;
+        sup.artModTotals = { kcal: modKcal, prot: modProt, lip: modLip, hco: modHco };
+        if (artModQty > 0) {
+          eqList.push(`${fmt(artModQty, 1)} eq ${artMod.nombre.split(` (`)[0]} (${fmt(artModQty * artMod.gramPorEq, 1)} g)`);
+        }
+        sup.descCorta = `Licuado Artesanal SMAE (${fmtInt(artVol)} mL)`;
+        sup.descDetalle = `Mezcla artesanal licuada (SMAE 5ª Ed.) aforada a ${fmtInt(artVol)} mL/día. Equivalentes: ${eqList.length ? eqList.join(`, `) : `Sin equivalentes capturados`}.`;
+      }
+
+      const supProtKcal = sup.protG * 4;
+      const supHcoKcal = sup.hcoG * 4;
+      const supLipKcal = sup.lipG * 9;
+      const supMacroKcalSum = supProtKcal + supHcoKcal + supLipKcal;
+      const supBasePct = sup.kcal > 0 ? sup.kcal : supMacroKcalSum;
+
+      const supGN2 = sup.protG / 6.25;
+      const supKcalNP = Math.max(0, sup.kcal - supProtKcal);
+      const supRatioNPN2 = supGN2 > 0 ? (supKcalNP / supGN2) : 0;
+
+      const supplied = {
+        vet: sup.kcal,
+        vetKg: sup.kcal / W,
+        protPct: supBasePct > 0 ? (supProtKcal / supBasePct) * 100 : 0,
+        protKcal: supProtKcal,
+        protG: sup.protG,
+        protGKg: sup.protG / W,
+        hcoPct: supBasePct > 0 ? (supHcoKcal / supBasePct) * 100 : 0,
+        hcoKcal: supHcoKcal,
+        hcoG: sup.hcoG,
+        hcoGKg: sup.hcoG / W,
+        lipPct: supBasePct > 0 ? (supLipKcal / supBasePct) * 100 : 0,
+        lipKcal: supLipKcal,
+        lipG: sup.lipG,
+        lipGKg: sup.lipG / W,
+        fibraG: sup.fibraG,
+        gN2: supGN2,
+        ratioNPN2: supRatioNPN2
+      };
+
+      const adeqVet = meta.vet > 0 ? (supplied.vet / meta.vet) * 100 : 0;
+
+      // Paso 6: Cálculo Hídrico y Agua Libre
+      const hidKg = clampNum(appState.hidKg, 15, 50, 35);
+      const hidKcal = clampNum(appState.hidKcal, 0.5, 1.8, 1.0);
+      const reqHidricoMl = (appState.hidMethod === `kg`) ? (W * hidKg) : (supplied.vet * hidKcal);
+      const aguaFormulaMl = sup.aguaLibreMl;
+      const aguaAdicionalMl = reqHidricoMl - aguaFormulaMl;
+      const lavadosN = clampNum(appState.lavadosN, 1, 12, 6);
+      const mlPorLavado = aguaAdicionalMl > 0 ? (aguaAdicionalMl / lavadosN) : 30;
+
+      // Paso 7: Vía de acceso e Infusión
+      const via = appState.viaAcceso;
+      const infMode = appState.infMode;
+      const isPospilorica = via.indexOf(`Yeyun`) !== -1 || via.indexOf(`Nasoyeyunal`) !== -1;
+
+      let rateDisplay = ``;
+      let rateSub = ``;
+      let infDescOrder = ``;
+      let safetyStatus = `ok`;
+      let safetyTitle = `Esquema compatible con la vía seleccionada`;
+      let safetyText = `Mantener cabecera elevada a 30–45° durante la infusión y verificar permeabilidad con los lavados programados.`;
+
+      if (infMode === `continua`) {
+        const hrs = clampNum(appState.horasContinua, 16, 24, 24);
+        const initRate = clampNum(appState.inicioContinua, 10, 60, 25);
+        const mlH = sup.volTotalMl / hrs;
+        const gtsMin = (mlH * 20) / 60;
+        rateDisplay = `${fmt(mlH, 0)} mL/h`;
+        rateSub = `${fmt(gtsMin, 0)} gotas/min (normogoteo) · Inicio ${fmtInt(initRate)} mL/h`;
+        infDescOrder = `Infusión continua por bomba durante ${hrs} horas/día a una velocidad meta de ${fmt(mlH, 0)} mL/h (iniciar a ${fmtInt(initRate)} mL/h y progresar según tolerancia).`;
+      } else if (infMode === `ciclica`) {
+        const hrs = clampNum(appState.horasCiclica, 6, 18, 12);
+        const mlH = sup.volTotalMl / hrs;
+        const parts = String(appState.horaInicioCiclica || `20:00`).split(`:`);
+        const h0 = parseInt(parts[0], 10) || 20;
+        const m0 = parseInt(parts[1], 10) || 0;
+        const hEnd = (h0 + hrs) % 24;
+        const endStr = `${String(hEnd).padStart(2, '0')}:${String(m0).padStart(2, '0')}`;
+        rateDisplay = `${fmt(mlH, 0)} mL/h`;
+        rateSub = `Ciclo de ${hrs} h (${appState.horaInicioCiclica} a ${endStr} h)`;
+        infDescOrder = `Infusión cíclica en bomba durante ${hrs} horas (${appState.horaInicioCiclica} a ${endStr} h) a ${fmt(mlH, 0)} mL/h.`;
+        if (mlH > 150) {
+          safetyStatus = `warn`;
+          safetyTitle = `Velocidad cíclica elevada (> 150 mL/h)`;
+          safetyText = `Vigilar tolerancia gástrica (plenitud o reflujo) y valorar ampliar las horas del ciclo.`;
+        }
+      } else {
+        const bolos = clampNum(appState.numBolos, 2, 10, 5);
+        const minBolo = clampNum(appState.minBolo, 10, 45, 20);
+        const mlBolo = sup.volTotalMl / bolos;
+        const cadaH = 24 / bolos;
+        rateDisplay = `${fmt(mlBolo, 0)} mL/toma`;
+        rateSub = `${bolos} tomas cada ${fmt(cadaH, 1)} h · Pasar en ${minBolo} min`;
+        infDescOrder = `Administración intermitente en ${bolos} bolos/día de ${fmt(mlBolo, 0)} mL cada ${fmt(cadaH, 1)} horas (infundir lentamente en ${minBolo} min por gravedad o jeringa).`;
+
+        if (isPospilorica) {
+          safetyStatus = `alert`;
+          safetyTitle = `Precaución: Bolos contraindicados en vía pospilórica`;
+          safetyText = `El acceso en yeyuno (${via}) carece de reservorio gástrico; cambie a modalidad Continua o Cíclica por bomba para evitar síndrome de dumping.`;
+        } else if (mlBolo > 450) {
+          safetyStatus = `warn`;
+          safetyTitle = `Volumen por bolo elevado (> 450 mL)`;
+          safetyText = `Aumente el número de tomas al día para evitar distensión gástrica y riesgo de broncoaspiración.`;
+        }
+      }
+
+      return {
+        sexo, edad, pesoActual, tallaCm, tallaM,
+        imc, imcClass, imcStatus, pesoIdeal, pesoAjustado, hasPesoAjustado,
+        pesoCalculo, pesoCalculoLabel, piFactor,
+        equations, activeEq, fe, fa, kcalKg, vetMeta,
+        protGKg, protMetaG, protMetaKcal, gN2, kcalNP, ratioNPN2,
+        semStatus, semChipText, semTitle, semDesc,
+        hcoNpPct, lipNpPct, meta, sup, supplied, adeqVet,
+        reqHidricoMl, aguaFormulaMl, aguaAdicionalMl, lavadosN, mlPorLavado,
+        via, infMode, rateDisplay, rateSub, infDescOrder,
+        safetyStatus, safetyTitle, safetyText
+      };
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE SVGs Y TABLAS
+    // =========================================================================
+    function renderImcSvg(imc) {
+      const svg = document.getElementById(`svg-imc-band`);
+      if (!svg) return;
+      const minB = 14, maxB = 45;
+      const clamped = Math.min(maxB, Math.max(minB, imc));
+      function xPos(val) { return ((val - minB) / (maxB - minB)) * 520 + 20; }
+
+      const zones = [
+        { from: 14, to: 18.5, fill: `var(--error)`, op: `0.15`, label: `<18.5` },
+        { from: 18.5, to: 25, fill: `var(--tertiary)`, op: `0.22`, label: `18.5–24.9` },
+        { from: 25, to: 30, fill: `var(--data-3)`, op: `0.18`, label: `25–29.9` },
+        { from: 30, to: 35, fill: `var(--data-3)`, op: `0.28`, label: `30–34.9` },
+        { from: 35, to: 40, fill: `var(--error)`, op: `0.18`, label: `35–39.9` },
+        { from: 40, to: 45, fill: `var(--error)`, op: `0.28`, label: `≥40` }
+      ];
+
+      let out = ``;
+      zones.forEach(function(z) {
+        const x1 = xPos(z.from), x2 = xPos(z.to);
+        out += `<rect x="${x1}" y="22" width="${x2 - x1}" height="22" fill="${z.fill}" fill-opacity="${z.op}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+        out += `<text x="${(x1 + x2) / 2}" y="60" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface-variant)">${z.label}</text>`;
+      });
+
+      const mx = xPos(clamped);
+      out += `<line x1="${mx}" y1="12" x2="${mx}" y2="48" stroke="var(--on-surface)" stroke-width="2.5"/>`;
+      out += `<circle cx="${mx}" cy="33" r="6" fill="var(--primary)" stroke="var(--background)" stroke-width="2"/>`;
+      out += `<text x="${mx}" y="10" text-anchor="middle" font-family="var(--font-headline)" font-size="11.5" font-weight="800" fill="var(--on-surface)">IMC ${fmt(imc, 1)}</text>`;
+      svg.innerHTML = out;
+    }
+
+    function renderSemaforoSvg(ratio) {
+      const svg = document.getElementById(`svg-npn2-semaforo`);
+      if (!svg) return;
+      const minR = 50, maxR = 200;
+      const clamped = Math.min(maxR, Math.max(minR, ratio));
+      function xPos(val) { return ((val - minR) / (maxR - minR)) * 500 + 20; }
+
+      const zones = [
+        { from: 50, to: 80, fill: `var(--error)`, op: `0.20`, label: `<80` },
+        { from: 80, to: 100, fill: `var(--primary)`, op: `0.22`, label: `80–100` },
+        { from: 100, to: 130, fill: `var(--tertiary)`, op: `0.26`, label: `101–130` },
+        { from: 130, to: 160, fill: `var(--tertiary)`, op: `0.15`, label: `131–160` },
+        { from: 160, to: 200, fill: `var(--data-3)`, op: `0.22`, label: `>160` }
+      ];
+
+      let out = ``;
+      zones.forEach(function(z) {
+        const x1 = xPos(z.from), x2 = xPos(z.to);
+        out += `<rect x="${x1}" y="26" width="${x2 - x1}" height="24" fill="${z.fill}" fill-opacity="${z.op}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+        out += `<text x="${(x1 + x2) / 2}" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">${z.label}</text>`;
+      });
+
+      const mx = xPos(clamped);
+      out += `<line x1="${mx}" y1="14" x2="${mx}" y2="54" stroke="var(--on-surface)" stroke-width="2.5"/>`;
+      out += `<circle cx="${mx}" cy="38" r="6.5" fill="var(--primary)" stroke="var(--background)" stroke-width="2"/>`;
+      out += `<text x="${mx}" y="11" text-anchor="middle" font-family="var(--font-headline)" font-size="12" font-weight="800" fill="var(--on-surface)">${fmtInt(ratio)} : 1</text>`;
+      svg.innerHTML = out;
+    }
+
+    function renderMacroCompareSvg(c) {
+      const svg = document.getElementById(`svg-macro-compare`);
+      if (!svg) return;
+      const rows = [
+        { label: `VET Total`, meta: c.meta.vet, sup: c.supplied.vet, color: `var(--data-1)` },
+        { label: `Proteínas`, meta: c.meta.protKcal, sup: c.supplied.protKcal, color: `var(--data-2)` },
+        { label: `Hidratos C.`, meta: c.meta.hcoKcal, sup: c.supplied.hcoKcal, color: `var(--data-4)` },
+        { label: `Lípidos`, meta: c.meta.lipKcal, sup: c.supplied.lipKcal, color: `var(--data-3)` }
+      ];
+      const maxVal = Math.max(c.meta.vet, c.supplied.vet, 500) * 1.15;
+      const barW = 430;
+      const xStart = 115;
+
+      let out = ``;
+      rows.forEach(function(r, idx) {
+        const y = 12 + idx * 31;
+        const wMeta = Math.min(barW, (r.meta / maxVal) * barW);
+        const wSup = Math.min(barW, (r.sup / maxVal) * barW);
+        out += `<text x="0" y="${y + 14}" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">${r.label}</text>`;
+        out += `<rect x="${xStart}" y="${y}" width="${barW}" height="18" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>`;
+        out += `<rect x="${xStart}" y="${y + 2}" width="${Math.max(2, wSup)}" height="14" rx="3" fill="${r.color}" fill-opacity="0.82"/>`;
+        out += `<line x1="${xStart + wMeta}" y1="${y - 3}" x2="${xStart + wMeta}" y2="${y + 21}" stroke="var(--on-surface)" stroke-width="2" stroke-dasharray="3,2"/>`;
+        out += `<text x="${xStart + barW + 10}" y="${y + 13}" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">${fmtInt(r.sup)} / ${fmtInt(r.meta)} kcal</text>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderEquations(c) {
+      const container = document.getElementById(`eq-cards-container`);
+      if (!container) return;
+      container.innerHTML = c.equations.map(function(eq) {
+        const isActive = eq.id === c.activeEq.id;
+        return `
+          <button type="button" class="eq-card ${isActive ? `active` : ``}" onclick="selectEquation('${eq.id}')">
+            <span class="eq-name">${eq.nombre}</span>
+            <span class="eq-vals">${fmtInt(eq.get)} kcal/d</span>
+            <span class="eq-sub">GEB: ${fmtInt(eq.geb)} kcal · ${eq.sub}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderMacroTable(c) {
+      const tbody = document.getElementById(`p4-macro-tbody`);
+      if (!tbody) return;
+
+      function adeqChip(supVal, metaVal) {
+        if (metaVal <= 0) return `<span class="chip" data-status="info">—</span>`;
+        const pct = (supVal / metaVal) * 100;
+        let status = `ok`;
+        if (pct < 85 || pct > 115) status = `alert`;
+        else if (pct < 92 || pct > 108) status = `warn`;
+        return `<span class="chip" data-status="${status}">${fmt(pct, 0)}%</span>`;
+      }
+
+      const rowsHtml = [
+        `<tr>
+          <td><strong>VET / Energía Total</strong></td>
+          <td class="num meta-cell">100%</td>
+          <td class="num meta-cell">${fmtInt(c.meta.vet)} kcal</td>
+          <td class="num meta-cell">—</td>
+          <td class="num meta-cell">${fmt(c.meta.vetKg, 1)} kcal/kg</td>
+          <td class="num">${fmt(c.adeqVet, 0)}%</td>
+          <td class="num"><strong>${fmtInt(c.supplied.vet)} kcal</strong></td>
+          <td class="num">—</td>
+          <td class="num">${fmt(c.supplied.vetKg, 1)} kcal/kg</td>
+          <td class="num">${adeqChip(c.supplied.vet, c.meta.vet)}</td>
+        </tr>`,
+        `<tr>
+          <td><strong>Proteínas / Aminoácidos</strong></td>
+          <td class="num meta-cell">${fmt(c.meta.protPct, 1)}%</td>
+          <td class="num meta-cell">${fmtInt(c.meta.protKcal)} kcal</td>
+          <td class="num meta-cell">${fmt(c.meta.protG, 1)} g</td>
+          <td class="num meta-cell">${fmt(c.meta.protGKg, 2)} g/kg</td>
+          <td class="num">${fmt(c.supplied.protPct, 1)}%</td>
+          <td class="num">${fmtInt(c.supplied.protKcal)} kcal</td>
+          <td class="num"><strong>${fmt(c.supplied.protG, 1)} g</strong></td>
+          <td class="num">${fmt(c.supplied.protGKg, 2)} g/kg</td>
+          <td class="num">${adeqChip(c.supplied.protG, c.meta.protG)}</td>
+        </tr>`,
+        `<tr>
+          <td><strong>Hidratos de Carbono</strong></td>
+          <td class="num meta-cell">${fmt(c.meta.hcoPct, 1)}%</td>
+          <td class="num meta-cell">${fmtInt(c.meta.hcoKcal)} kcal</td>
+          <td class="num meta-cell">${fmt(c.meta.hcoG, 1)} g</td>
+          <td class="num meta-cell">${fmt(c.meta.hcoGKg, 2)} g/kg</td>
+          <td class="num">${fmt(c.supplied.hcoPct, 1)}%</td>
+          <td class="num">${fmtInt(c.supplied.hcoKcal)} kcal</td>
+          <td class="num"><strong>${fmt(c.supplied.hcoG, 1)} g</strong></td>
+          <td class="num">${fmt(c.supplied.hcoGKg, 2)} g/kg</td>
+          <td class="num">${adeqChip(c.supplied.hcoG, c.meta.hcoG)}</td>
+        </tr>`,
+        `<tr>
+          <td><strong>Lípidos</strong></td>
+          <td class="num meta-cell">${fmt(c.meta.lipPct, 1)}%</td>
+          <td class="num meta-cell">${fmtInt(c.meta.lipKcal)} kcal</td>
+          <td class="num meta-cell">${fmt(c.meta.lipG, 1)} g</td>
+          <td class="num meta-cell">${fmt(c.meta.lipGKg, 2)} g/kg</td>
+          <td class="num">${fmt(c.supplied.lipPct, 1)}%</td>
+          <td class="num">${fmtInt(c.supplied.lipKcal)} kcal</td>
+          <td class="num"><strong>${fmt(c.supplied.lipG, 1)} g</strong></td>
+          <td class="num">${fmt(c.supplied.lipGKg, 2)} g/kg</td>
+          <td class="num">${adeqChip(c.supplied.lipG, c.meta.lipG)}</td>
+        </tr>`,
+        `<tr class="table-total-row">
+          <td>Relación Kcal NP / g N₂ &amp; Fibra</td>
+          <td class="num meta-cell" colspan="2">${fmtInt(c.ratioNPN2)} : 1</td>
+          <td class="num meta-cell">${fmt(c.gN2, 1)} g N₂</td>
+          <td class="num meta-cell">Meta</td>
+          <td class="num" colspan="2">${fmtInt(c.supplied.ratioNPN2)} : 1</td>
+          <td class="num">${fmt(c.supplied.gN2, 1)} g N₂</td>
+          <td class="num" colspan="2">Fibra: ${fmt(c.supplied.fibraG, 1)} g/d</td>
+        </tr>`
+      ];
+
+      tbody.innerHTML = rowsHtml.join(``);
+    }
+
+    function renderFormulaCatalog() {
+      const grid = document.getElementById(`formula-catalog-grid`);
+      if (!grid) return;
+      const searchEl = document.getElementById(`in-formula-search`);
+      const catEl = document.getElementById(`sel-formula-cat`);
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const cat = catEl ? catEl.value : `Todas`;
+
+      const filtered = FORMULAS_MEXICO.filter(function(f) {
+        const matchCat = (cat === `Todas`) || (f.cat === cat);
+        const matchQ = !q || f.nombre.toLowerCase().indexOf(q) !== -1 || f.lab.toLowerCase().indexOf(q) !== -1 || f.cat.toLowerCase().indexOf(q) !== -1;
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="callout" data-status="info">No se encontraron fórmulas con ese criterio. Pruebe otra categoría o borre el texto de búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function(f) {
+        const active = f.id === appState.formulaId;
+        return `
+          <button type="button" class="formula-card ${active ? `active` : ``}" onclick="selectFormula('${f.id}')">
+            <div class="formula-title">
+              <span>${f.nombre}</span>
+              <span class="chip" data-status="info">${f.kcalMl.toFixed(1)} kcal/mL</span>
+            </div>
+            <div class="formula-meta">${f.lab} · ${f.cat}</div>
+            <div class="formula-meta">P: ${f.protL} g/L · HCO: ${f.hcoL} g/L · L: ${f.lipL} g/L · ${f.osm} mOsm/L</div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderSmaeTable(c) {
+      const tbody = document.getElementById(`smae-tbody`);
+      if (!tbody) return;
+
+      let totKcal = 0, totProt = 0, totLip = 0, totHco = 0;
+
+      const groupRows = SMAE_GROUPS.map(function(g) {
+        const q = clampNum(appState.smaeQty[g.id], 0, 30, 0);
+        const k = q * g.kcal;
+        const p = q * g.prot;
+        const l = q * g.lip;
+        const h = q * g.hco;
+        totKcal += k; totProt += p; totLip += l; totHco += h;
+
+        return `
+          <tr>
+            <td><strong>${g.nombre}</strong><div class="field-hint">${g.kcal} kcal · ${g.prot}g P · ${g.lip}g L · ${g.hco}g HCO</div></td>
+            <td class="num">
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" aria-label="Disminuir ${g.nombre}" onclick="stepSmae('${g.id}', -0.5)">−</button>
+                <input type="number" class="qty-input" aria-label="Equivalentes de ${g.nombre}" min="0" max="30" step="0.5" value="${q}" oninput="setSmaeQty('${g.id}', this.value)">
+                <button type="button" class="qty-btn" aria-label="Aumentar ${g.nombre}" onclick="stepSmae('${g.id}', 0.5)">+</button>
+              </div>
+            </td>
+            <td class="num">${fmtInt(k)}</td>
+            <td class="num">${fmt(p, 1)}</td>
+            <td class="num">${fmt(l, 1)}</td>
+            <td class="num">${fmt(h, 1)}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      // Módulo proteico integrado en la tabla SMAE
+      const mod = PROTEIN_MODULES[appState.artModType] || PROTEIN_MODULES.caseinato;
+      const modQ = clampNum(appState.artModQty, 0, 20, 0);
+      const mk = modQ * mod.kcal;
+      const mp = modQ * mod.prot;
+      const ml = modQ * mod.lip;
+      const mh = modQ * mod.hco;
+      totKcal += mk; totProt += mp; totLip += ml; totHco += mh;
+
+      const modRow = `
+        <tr class="module-row">
+          <td>
+            <label for="sel-art-mod" style="display:block; font-size: var(--label-size); font-weight: 700; margin-bottom: var(--space-xs);">Módulo Proteico (Integrado al Total)</label>
+            <select id="sel-art-mod" onchange="onArtModTypeChange(this.value)">
+              <option value="caseinato" ${appState.artModType === `caseinato` ? `selected` : ``}>Caseinato de Calcio (10 g = 36 kcal, 9.0 g Prot)</option>
+              <option value="propass" ${appState.artModType === `propass` ? `selected` : ``}>Propass / Suero Lácteo (6.4 g = 24 kcal, 5.0 g Prot)</option>
+              <option value="aislado" ${appState.artModType === `aislado` ? `selected` : ``}>Proteína Aislada 100% (10 g = 40 kcal, 10.0 g Prot)</option>
+            </select>
+          </td>
+          <td class="num">
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" aria-label="Disminuir módulo proteico" onclick="stepArtMod(-0.5)">−</button>
+              <input type="number" class="qty-input" aria-label="Equivalentes de módulo proteico" min="0" max="20" step="0.5" value="${modQ}" oninput="setArtModQty(this.value)">
+              <button type="button" class="qty-btn" aria-label="Aumentar módulo proteico" onclick="stepArtMod(0.5)">+</button>
+            </div>
+            <div class="field-hint">${fmt(modQ * mod.gramPorEq, 1)} g polvo</div>
+          </td>
+          <td class="num">${fmtInt(mk)}</td>
+          <td class="num">${fmt(mp, 1)}</td>
+          <td class="num">${fmt(ml, 1)}</td>
+          <td class="num">${fmt(mh, 1)}</td>
+        </tr>
+      `;
+
+      const totalRow = `
+        <tr class="table-total-row">
+          <td>TOTAL LICUADO ARTESANAL (SMAE + Módulo Proteico)</td>
+          <td class="num">${fmtInt(appState.artVol)} mL</td>
+          <td class="num">${fmtInt(totKcal)} kcal</td>
+          <td class="num">${fmt(totProt, 1)} g</td>
+          <td class="num">${fmt(totLip, 1)} g</td>
+          <td class="num">${fmt(totHco, 1)} g</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = groupRows + modRow + totalRow;
+    }
+
+    function buildPlainOrderText(c) {
+      const today = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+      const aguaTxt = c.aguaAdicionalMl > 0
+        ? `${fmtInt(c.aguaAdicionalMl)} mL/día repartidos en ${c.lavadosN} lavados de sonda de ~${fmtInt(c.mlPorLavado)} mL`
+        : `Requerimiento hídrico cubierto por la fórmula; realizar ${c.lavadosN} lavados de sonda de 30 mL para permeabilidad`;
+
+      return [
+        `ORDEN DE NUTRICIÓN ENTERAL`,
+        `Nutriólogo: Diego Luna Malcos | Fecha: ${today}`,
+        `------------------------------------------------------------`,
+        `1. DATOS ANTROPOMÉTRICOS`,
+        `   Sexo: ${c.sexo === 'M' ? 'Masculino' : 'Femenino'} | Edad: ${c.edad} años | Peso actual: ${fmt(c.pesoActual, 1)} kg | Talla: ${fmt(c.tallaCm, 1)} cm`,
+        `   IMC: ${fmt(c.imc, 1)} kg/m² (${c.imcClass}) | Peso Ideal: ${fmt(c.pesoIdeal, 1)} kg` + (c.hasPesoAjustado ? ` | Peso Ajustado: ${fmt(c.pesoAjustado, 1)} kg` : ``),
+        `   Peso de cálculo utilizado: ${fmt(c.pesoCalculo, 1)} kg (${c.pesoCalculoLabel})`,
+        ``,
+        `2. PRESCRIPCIÓN Y METAS NUTRICIONALES`,
+        `   Ecuación: ${c.activeEq.nombre} (GEB ${fmtInt(c.activeEq.geb)} kcal × FE ${fmt(c.fe, 2)} × FA ${fmt(c.fa, 2)})`,
+        `   VET Meta: ${fmtInt(c.meta.vet)} kcal/día (${fmt(c.meta.vetKg, 1)} kcal/kg)`,
+        `   Meta Proteica: ${fmt(c.meta.protG, 1)} g/día (${fmt(c.meta.protGKg, 2)} g/kg | ${fmt(c.gN2, 1)} g N2 | Relación NP:N2 ${fmtInt(c.ratioNPN2)}:1)`,
+        ``,
+        `3. TIPO DE NUTRICIÓN Y CONTENIDO APORTADO`,
+        `   Modalidad: ${appState.nutritionMode === 'comercial' ? 'Fórmula Comercial' : 'Artesanal (SMAE 5ª Ed.)'}`,
+        `   Indicación: ${c.sup.descDetalle}`,
+        `   Aporte Real: ${fmtInt(c.supplied.vet)} kcal (${fmt(c.adeqVet, 0)}% de la meta) | Proteínas: ${fmt(c.supplied.protG, 1)} g (${fmt(c.supplied.protGKg, 2)} g/kg) | HCO: ${fmt(c.supplied.hcoG, 1)} g | Lípidos: ${fmt(c.supplied.lipG, 1)} g | Fibra: ${fmt(c.supplied.fibraG, 1)} g`,
+        ``,
+        `4. VOLUMEN TOTAL E HIDRATACIÓN (AGUA LIBRE)`,
+        `   Volumen de mezcla enteral: ${fmtInt(c.sup.volTotalMl)} mL / 24 horas`,
+        `   Requerimiento hídrico total: ${fmtInt(c.reqHidricoMl)} mL/día | Agua libre de fórmula: ${fmtInt(c.aguaFormulaMl)} mL/día`,
+        `   Agua libre adicional: ${aguaTxt}`,
+        ``,
+        `5. VÍA DE ACCESO Y VELOCIDAD DE INFUSIÓN`,
+        `   Vía de acceso: ${c.via}`,
+        `   Administración: ${c.infDescOrder}`,
+        ``,
+        `6. CUIDADOS Y MONITOREO`,
+        `   Mantener cabecera a 30-45° durante la infusión; verificar permeabilidad de la sonda con cada lavado; vigilar tolerancia gastrointestinal, glucemia capilar y balance hídrico diario.`,
+        `------------------------------------------------------------`,
+        `Prescribe: Nutriólogo: Diego Luna Malcos`
+      ].join(`\n`);
+    }
+
+    function renderFormalOrder(c) {
+      const sheet = document.getElementById(`formal-order-sheet`);
+      if (!sheet) return;
+      const today = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+      const aguaAdicDesc = c.aguaAdicionalMl > 0
+        ? `<strong>${fmtInt(c.aguaAdicionalMl)} mL/día</strong> de agua libre adicional, divididos en <strong>${c.lavadosN} lavados de ~${fmtInt(c.mlPorLavado)} mL</strong>.`
+        : `Requerimiento cubierto por la fórmula. Administrar <strong>${c.lavadosN} lavados de 30 mL</strong> únicamente para mantener permeabilidad de sonda.`;
+
+      sheet.innerHTML = `
+        <div class="order-sheet-head">
+          <div>
+            <div class="step-kicker">Prescripción Clínica</div>
+            <h3 style="margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: var(--headline-size);">Orden de Nutrición Enteral</h3>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-weight: 700; color: var(--on-primary-container);">Nutriólogo: Diego Luna Malcos</div>
+            <div class="field-hint">Fecha: ${today}</div>
+          </div>
+        </div>
+
+        <div class="order-grid">
+          <div class="order-block">
+            <div class="order-block-title">1. Perfil Antropométrico</div>
+            <div class="order-block-body">
+              Sexo: <strong>${c.sexo === 'M' ? 'Masculino' : 'Femenino'}</strong> · Edad: <strong>${c.edad} años</strong><br>
+              Peso actual: <strong>${fmt(c.pesoActual, 1)} kg</strong> · Talla: <strong>${fmt(c.tallaCm, 1)} cm</strong><br>
+              IMC: <strong>${fmt(c.imc, 1)} kg/m² (${c.imcClass})</strong><br>
+              Peso Ideal: <strong>${fmt(c.pesoIdeal, 1)} kg</strong>${c.hasPesoAjustado ? ` · Peso Ajustado: <strong>${fmt(c.pesoAjustado, 1)} kg</strong>` : ``}<br>
+              Peso de cálculo: <strong>${fmt(c.pesoCalculo, 1)} kg</strong>
+            </div>
+          </div>
+
+          <div class="order-block">
+            <div class="order-block-title">2. Requerimiento y Metas (VET / Proteína)</div>
+            <div class="order-block-body">
+              Ecuación: <strong>${c.activeEq.nombre}</strong> (FE ${fmt(c.fe, 2)} × FA ${fmt(c.fa, 2)})<br>
+              VET Meta: <strong>${fmtInt(c.meta.vet)} kcal/día</strong> (${fmt(c.meta.vetKg, 1)} kcal/kg)<br>
+              Meta Proteica: <strong>${fmt(c.meta.protG, 1)} g/día</strong> (${fmt(c.meta.protGKg, 2)} g/kg)<br>
+              Nitrógeno: <strong>${fmt(c.gN2, 1)} g N₂</strong> · Relación Kcal NP:N₂ <strong>${fmtInt(c.ratioNPN2)}:1</strong>
+            </div>
+          </div>
+
+          <div class="order-block">
+            <div class="order-block-title">3. Tipo de Nutrición y Contenido</div>
+            <div class="order-block-body">
+              <strong>${appState.nutritionMode === 'comercial' ? 'Nutrición Enteral Comercial' : 'Nutrición Enteral Artesanal (SMAE 5ª Ed.)'}</strong><br>
+              ${c.sup.descDetalle}<br>
+              Aporte: <strong>${fmtInt(c.supplied.vet)} kcal</strong> (${fmt(c.adeqVet, 0)}% meta) · P: <strong>${fmt(c.supplied.protG, 1)} g</strong> · HCO: <strong>${fmt(c.supplied.hcoG, 1)} g</strong> · L: <strong>${fmt(c.supplied.lipG, 1)} g</strong> · Fibra: <strong>${fmt(c.supplied.fibraG, 1)} g</strong>
+            </div>
+          </div>
+
+          <div class="order-block">
+            <div class="order-block-title">4. Volumen Total e Hidratación</div>
+            <div class="order-block-body">
+              Volumen enteral total: <strong>${fmtInt(c.sup.volTotalMl)} mL / 24 h</strong><br>
+              Requerimiento hídrico: <strong>${fmtInt(c.reqHidricoMl)} mL/día</strong><br>
+              Agua libre de fórmula: <strong>${fmtInt(c.aguaFormulaMl)} mL/día</strong> (${c.sup.aguaPct}%)<br>
+              ${aguaAdicDesc}
+            </div>
+          </div>
+
+          <div class="order-block">
+            <div class="order-block-title">5. Vía de Acceso y Administración</div>
+            <div class="order-block-body">
+              Vía de acceso: <strong>${c.via}</strong><br>
+              Modalidad: <strong>${c.infMode.charAt(0).toUpperCase() + c.infMode.slice(1)}</strong> (${c.rateDisplay})<br>
+              ${c.infDescOrder}
+            </div>
+          </div>
+
+          <div class="order-block">
+            <div class="order-block-title">6. Cuidados y Monitoreo</div>
+            <div class="order-block-body">
+              • Mantener cabecera elevada a 30–45° durante la infusión.<br>
+              • Lavar sonda con agua purificada antes y después de medicamentos o tomas.<br>
+              • Vigilar tolerancia GI (distensión, náusea, evacuaciones), glucemia capilar y balance hídrico diario.
+            </div>
+          </div>
+        </div>
+
+        <div class="order-signature">
+          <span>Prescribe: Nutriólogo: Diego Luna Malcos</span>
+          <span>Cálculo clínico enteral completo</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN MAESTRA DE LA INTERFAZ
+    // =========================================================================
+    function recalculateAll() {
+      // Leer inputs básicos directos si cambiaron
+      const inEdad = document.getElementById(`in-edad`);
+      const inPeso = document.getElementById(`in-peso`);
+      const inTalla = document.getElementById(`in-talla`);
+      const inComModG = document.getElementById(`in-com-mod-g`);
+      const selComModType = document.getElementById(`sel-com-mod-type`);
+      const inArtVol = document.getElementById(`in-art-vol`);
+      const inArtAguaPct = document.getElementById(`in-art-agua-pct`);
+      const inLavados = document.getElementById(`in-lavados-n`);
+      const selVia = document.getElementById(`sel-via`);
+      const inHrsCont = document.getElementById(`in-horas-continua`);
+      const inIniCont = document.getElementById(`in-inicio-continua`);
+      const inHrsCic = document.getElementById(`in-horas-ciclica`);
+      const inHrIni = document.getElementById(`in-hora-inicio`);
+      const inNumBolos = document.getElementById(`in-num-bolos`);
+      const inMinBolo = document.getElementById(`in-min-bolo`);
+
+      if (inEdad) appState.edad = clampNum(inEdad.value, 18, 110, 45);
+      if (inPeso) appState.pesoActual = clampNum(inPeso.value, 25, 280, 70);
+      if (inTalla) appState.tallaCm = clampNum(inTalla.value, 120, 220, 170);
+      if (inComModG) appState.comModG = clampNum(inComModG.value, 0, 150, 0);
+      if (selComModType) appState.comModType = selComModType.value;
+      if (inArtVol) appState.artVol = clampNum(inArtVol.value, 300, 3500, 1500);
+      if (inArtAguaPct) appState.artAguaPct = clampNum(inArtAguaPct.value, 60, 92, 84);
+      if (inLavados) appState.lavadosN = clampNum(inLavados.value, 1, 12, 6);
+      if (selVia) appState.viaAcceso = selVia.value;
+      if (inHrsCont) appState.horasContinua = clampNum(inHrsCont.value, 16, 24, 24);
+      if (inIniCont) appState.inicioContinua = clampNum(inIniCont.value, 10, 60, 25);
+      if (inHrsCic) appState.horasCiclica = clampNum(inHrsCic.value, 6, 18, 12);
+      if (inHrIni) appState.horaInicioCiclica = inHrIni.value || `20:00`;
+      if (inNumBolos) appState.numBolos = clampNum(inNumBolos.value, 2, 10, 5);
+      if (inMinBolo) appState.minBolo = clampNum(inMinBolo.value, 10, 45, 20);
+
+      const c = computeAll();
+      lastComputed = c;
+
+      // KPI Summary
+      setElText(`kpi-imc-val`, `${fmt(c.imc, 1)} kg/m²`);
+      setElText(`kpi-imc-chip`, c.imcClass);
+      setAttr(`kpi-imc-card`, `data-status`, c.imcStatus);
+      setAttr(`kpi-imc-chip`, `data-status`, c.imcStatus);
+      setElText(`kpi-peso-caption`, `Peso usado: ${fmt(c.pesoCalculo, 1)} kg (${c.pesoCalculoLabel.split(` (`)[0]})`);
+
+      setElText(`kpi-vet-val`, `${fmtInt(c.vetMeta)} kcal/d`);
+      setElText(`kpi-eq-chip`, c.activeEq.nombre);
+      setElText(`kpi-vet-caption`, `GEB ${fmtInt(c.activeEq.geb)} × FE ${fmt(c.fe, 2)} × FA ${fmt(c.fa, 2)}`);
+
+      setElText(`kpi-prot-val`, `${fmt(c.protMetaG, 1)} g/d`);
+      setElText(`kpi-npn2-chip`, `${fmtInt(c.ratioNPN2)}:1`);
+      setAttr(`kpi-prot-card`, `data-status`, c.semStatus);
+      setAttr(`kpi-npn2-chip`, `data-status`, c.semStatus);
+      setElText(`kpi-prot-caption`, `${fmt(c.protGKg, 2)} g/kg · ${fmt(c.gN2, 1)} g N₂`);
+
+      setElText(`kpi-inf-val`, c.rateDisplay);
+      setElText(`kpi-adeq-chip`, `${fmt(c.adeqVet, 0)}% Meta`);
+      const adeqSt = (c.adeqVet < 85 || c.adeqVet > 115) ? `alert` : ((c.adeqVet < 92 || c.adeqVet > 108) ? `warn` : `ok`);
+      setAttr(`kpi-adeq-chip`, `data-status`, adeqSt);
+      setAttr(`kpi-inf-card`, `data-status`, c.safetyStatus === `alert` ? `alert` : `info`);
+      setElText(`kpi-inf-caption`, `${fmtInt(c.sup.volTotalMl)} mL/d · ${c.infMode.charAt(0).toUpperCase() + c.infMode.slice(1)}`);
+
+      // Paso 1
+      setElText(`p1-bmi-badge`, `${c.imcClass} (${fmt(c.imc, 1)})`);
+      setAttr(`p1-bmi-badge`, `data-status`, c.imcStatus);
+      setAttr(`p1-imc-box`, `data-status`, c.imcStatus);
+      setElText(`p1-imc-val`, `${fmt(c.imc, 1)} kg/m²`);
+      setElText(`p1-pi-val`, `${fmt(c.pesoIdeal, 1)} kg`);
+      setElText(`p1-pi-formula`, c.sexo === `M` ? `Talla² × 23` : `Talla² × 21.3`);
+      setElText(`p1-pa-val`, c.hasPesoAjustado ? `${fmt(c.pesoAjustado, 1)} kg` : `No aplica (< 25)`);
+      setAttr(`p1-pa-box`, `data-status`, c.hasPesoAjustado ? `ok` : `info`);
+      setElText(`p1-peso-usado-hint`, `Se utiliza ${fmt(c.pesoCalculo, 1)} kg (${c.pesoCalculoLabel}) para energía, proteínas y líquidos.`);
+
+      setAttr(`p1-clinical-note`, `data-status`, c.imcStatus);
+      if (c.imc < 18.5) {
+        setElText(`p1-clinical-text`, `Bajo peso. Considere inicio progresivo de soporte enteral para prevenir síndrome de realimentación.`);
+      } else if (c.imc < 25) {
+        setElText(`p1-clinical-text`, `Estado ponderal eutrófico. El cálculo nutricional se basa en el peso actual.`);
+      } else {
+        setElText(`p1-clinical-text`, `IMC ≥ 25 kg/m² (${c.imcClass}). Se calcula automáticamente Peso Ajustado (${fmt(c.pesoAjustado, 1)} kg) para evitar sobreestimación calórico-proteica.`);
+      }
+      renderImcSvg(c.imc);
+
+      // Paso 2
+      renderEquations(c);
+      setElText(`p2-get-badge`, `GET: ${fmtInt(c.vetMeta)} kcal/d`);
+      setElText(`p2-geb-val`, `${fmtInt(c.activeEq.geb)} kcal/d`);
+      setElText(`p2-geb-formula`, c.activeEq.nombre);
+      setElText(`p2-factor-val`, `${fmt(c.fe, 2)} × ${fmt(c.fa, 2)} = ${fmt(c.fe * c.fa, 2)}`);
+      setElText(`p2-get-val`, `${fmtInt(c.vetMeta)} kcal/d`);
+      setElText(`p2-get-kcalkg`, `${fmt(c.vetMeta / c.pesoCalculo, 1)} kcal/kg`);
+
+      // Paso 3
+      setElText(`p3-prot-g`, `${fmt(c.protMetaG, 1)} g/d`);
+      setElText(`p3-prot-kcal`, `${fmtInt(c.protMetaKcal)} kcal (${fmt(c.meta.protPct, 1)}% VET)`);
+      setElText(`p3-gn2`, `${fmt(c.gN2, 1)} g N₂`);
+      setElText(`p3-kcal-np`, `${fmtInt(c.kcalNP)} kcal`);
+      setElText(`p3-ratio-val`, `${fmtInt(c.ratioNPN2)} : 1`);
+      setElText(`p3-semaforo-chip`, `${c.semTitle.split(` (`)[0]} (${fmtInt(c.ratioNPN2)}:1)`);
+      setAttr(`p3-semaforo-chip`, `data-status`, c.semStatus);
+      setAttr(`p3-semaforo-callout`, `data-status`, c.semStatus);
+      setElText(`p3-semaforo-title`, c.semTitle);
+      setElText(`p3-semaforo-desc`, c.semDesc);
+      renderSemaforoSvg(c.ratioNPN2);
+
+      // Paso 4
+      setElText(`p4-hco-np-lbl`, `HCO: ${c.hcoNpPct}% de Kcal NP`);
+      setElText(`p4-lip-np-lbl`, `Lípidos: ${c.lipNpPct}% de Kcal NP`);
+      setElText(`p4-adeq-badge`, `Adecuación energética: ${fmt(c.adeqVet, 0)}%`);
+      setAttr(`p4-adeq-badge`, `data-status`, adeqSt);
+      setElText(`p4-mode-indicator`, `Modo activo: ${appState.nutritionMode === 'comercial' ? 'Fórmula Comercial' : 'Licuado Artesanal SMAE'}`);
+      renderMacroTable(c);
+      renderMacroCompareSvg(c);
+
+      // Paso 5
+      if (appState.nutritionMode === `comercial` && c.sup.formula) {
+        setElText(`p5-com-name`, c.sup.formula.nombre);
+        setElText(`p5-com-lab`, `${c.sup.formula.lab} · ${c.sup.formula.cat}`);
+        setElText(`p5-com-units`, `${fmt(c.sup.envases, 1)} envases`);
+        setElText(`p5-com-pres`, `Presentación ${c.sup.formula.presMl} mL`);
+        setElText(`p5-com-osm`, `${c.sup.osm} mOsm/L`);
+        setElText(`p5-com-fibra`, `Fibra: ${fmt(c.supplied.fibraG, 1)} g/d`);
+        setElText(`p5-com-agua`, `${fmtInt(c.aguaFormulaMl)} mL`);
+        setElText(`p5-com-agua-pct`, `${c.sup.aguaPct}% contenido hídrico`);
+      } else {
+        renderSmaeTable(c);
+      }
+
+      // Paso 6
+      setElText(`p6-req-total`, `${fmtInt(c.reqHidricoMl)} mL/d`);
+      setElText(`p6-req-sub`, appState.hidMethod === `kg` ? `${appState.hidKg} mL/kg × ${fmt(c.pesoCalculo, 1)} kg` : `${fmt(appState.hidKcal, 2)} mL/kcal × ${fmtInt(c.supplied.vet)} kcal`);
+      setElText(`p6-agua-formula`, `${fmtInt(c.aguaFormulaMl)} mL/d`);
+      setElText(`p6-agua-formula-pct`, `${c.sup.aguaPct}% del volumen enteral`);
+      if (c.aguaAdicionalMl > 0) {
+        setElText(`p6-agua-chip`, `Agua adicional: ${fmtInt(c.aguaAdicionalMl)} mL/d`);
+        setAttr(`p6-agua-chip`, `data-status`, `info`);
+        setAttr(`p6-agua-extra-box`, `data-status`, `ok`);
+        setElText(`p6-agua-extra`, `${fmtInt(c.aguaAdicionalMl)} mL/d`);
+        setElText(`p6-agua-extra-sub`, `${c.lavadosN} lavados de ~${fmtInt(c.mlPorLavado)} mL`);
+        setAttr(`p6-callout`, `data-status`, `info`);
+        setElText(`p6-callout-text`, `Administrar ${fmtInt(c.mlPorLavado)} mL de agua purificada/estéril cada ${fmt(24 / c.lavadosN, 1)} horas (${c.lavadosN} tomas/día) para cubrir el déficit hídrico y mantener permeable la sonda.`);
+      } else {
+        setElText(`p6-agua-chip`, `Cubierto (+${fmtInt(Math.abs(c.aguaAdicionalMl))} mL)`);
+        setAttr(`p6-agua-chip`, `data-status`, `ok`);
+        setAttr(`p6-agua-extra-box`, `data-status`, `warn`);
+        setElText(`p6-agua-extra`, `0 mL déficit`);
+        setElText(`p6-agua-extra-sub`, `${c.lavadosN} lavados mínimos de 30 mL`);
+        setAttr(`p6-callout`, `data-status`, `warn`);
+        setElText(`p6-callout-text`, `La fórmula cubre el requerimiento hídrico calculado. Realizar únicamente ${c.lavadosN} lavados de 30 mL para permeabilidad (total +${fmtInt(c.lavadosN * 30)} mL; vigilar balance hídrico si existe restricción).`);
+      }
+
+      // Paso 7
+      setElText(`p7-vol-total`, `${fmtInt(c.sup.volTotalMl)} mL/d`);
+      setElText(`p7-rate-lbl`, c.infMode === `bolos` ? `Volumen por Toma` : `Velocidad de Infusión`);
+      setElText(`p7-rate-val`, c.rateDisplay);
+      setElText(`p7-rate-sub`, c.rateSub);
+      setElText(`p7-rate-chip`, c.rateDisplay);
+      setAttr(`p7-rate-chip`, `data-status`, c.safetyStatus);
+      setAttr(`p7-rate-box`, `data-status`, c.safetyStatus);
+      setAttr(`p7-safety-callout`, `data-status`, c.safetyStatus);
+      setElText(`p7-safety-title`, c.safetyTitle);
+      setElText(`p7-safety-text`, c.safetyText);
+
+      // Paso 8
+      renderFormalOrder(c);
+
+      scheduleSaveState();
+    }
+
+    // =========================================================================
+    // MANEJADORES DE EVENTOS (DECLARACIONES HOISTED)
+    // =========================================================================
+    function setSexo(sexo) {
+      appState.sexo = sexo;
+      const bm = document.getElementById(`btn-sex-M`);
+      const bf = document.getElementById(`btn-sex-F`);
+      if (bm) bm.classList.toggle(`active`, sexo === `M`);
+      if (bf) bf.classList.toggle(`active`, sexo === `F`);
+      recalculateAll();
+    }
+
+    function onAntropoChange() {
+      recalculateAll();
+    }
+
+    function onPesoBaseChange() {
+      const sel = document.getElementById(`in-peso-base`);
+      if (sel) appState.pesoBase = sel.value;
+      recalculateAll();
+    }
+
+    function selectEquation(eqId) {
+      appState.eqId = eqId;
+      recalculateAll();
+    }
+
+    function onSelectFE() {
+      const sel = document.getElementById(`sel-fe`);
+      const inp = document.getElementById(`in-fe-num`);
+      if (!sel || !inp) return;
+      appState.feSel = sel.value;
+      if (sel.value !== `custom`) {
+        const val = parseFloat(sel.value);
+        inp.value = val.toFixed(2);
+        appState.feVal = val;
+      }
+      recalculateAll();
+    }
+
+    function onNumberFE() {
+      const sel = document.getElementById(`sel-fe`);
+      const inp = document.getElementById(`in-fe-num`);
+      if (!inp) return;
+      appState.feVal = clampNum(inp.value, 0.8, 2.5, 1.2);
+      if (sel) {
+        sel.value = `custom`;
+        appState.feSel = `custom`;
+      }
+      recalculateAll();
+    }
+
+    function onSelectFA() {
+      const sel = document.getElementById(`sel-fa`);
+      const inp = document.getElementById(`in-fa-num`);
+      if (!sel || !inp) return;
+      appState.faSel = sel.value;
+      if (sel.value !== `custom`) {
+        const val = parseFloat(sel.value);
+        inp.value = val.toFixed(2);
+        appState.faVal = val;
+      }
+      recalculateAll();
+    }
+
+    function onNumberFA() {
+      const sel = document.getElementById(`sel-fa`);
+      const inp = document.getElementById(`in-fa-num`);
+      if (!inp) return;
+      appState.faVal = clampNum(inp.value, 0.8, 2.0, 1.0);
+      if (sel) {
+        sel.value = `custom`;
+        appState.faSel = `custom`;
+      }
+      recalculateAll();
+    }
+
+    function syncKcalKgFromSlider(val) {
+      const n = clampNum(val, 15, 45, 25);
+      appState.kcalKg = n;
+      const inp = document.getElementById(`in-kcalkg`);
+      if (inp) inp.value = n;
+      recalculateAll();
+    }
+
+    function syncKcalKgFromNumber(val) {
+      const n = clampNum(val, 15, 45, 25);
+      appState.kcalKg = n;
+      const sld = document.getElementById(`slider-kcalkg`);
+      if (sld) sld.value = n;
+      recalculateAll();
+    }
+
+    function setProtPreset(gkg, btn) {
+      appState.protGKg = gkg;
+      const sld = document.getElementById(`slider-prot`);
+      const inp = document.getElementById(`in-prot`);
+      if (sld) sld.value = gkg;
+      if (inp) inp.value = gkg;
+      const all = document.querySelectorAll(`#prot-presets .preset-btn`);
+      all.forEach(function(b) { b.classList.remove(`active`); });
+      if (btn) btn.classList.add(`active`);
+      recalculateAll();
+    }
+
+    function syncProtFromSlider(val) {
+      const n = clampNum(val, 0.5, 2.5, 1.2);
+      appState.protGKg = n;
+      const inp = document.getElementById(`in-prot`);
+      if (inp) inp.value = n;
+      updateProtPresetHighlight(n);
+      recalculateAll();
+    }
+
+    function syncProtFromNumber(val) {
+      const n = clampNum(val, 0.5, 2.5, 1.2);
+      appState.protGKg = n;
+      const sld = document.getElementById(`slider-prot`);
+      if (sld) sld.value = n;
+      updateProtPresetHighlight(n);
+      recalculateAll();
+    }
+
+    function updateProtPresetHighlight(n) {
+      const all = document.querySelectorAll(`#prot-presets .preset-btn`);
+      all.forEach(function(b) {
+        const g = parseFloat(b.getAttribute(`data-gkg`));
+        b.classList.toggle(`active`, Math.abs(g - n) < 0.01);
+      });
+    }
+
+    function syncHcoNpFromSlider(val) {
+      const n = clampNum(val, 30, 75, 60);
+      appState.hcoNpPct = n;
+      const inp = document.getElementById(`in-hco-np`);
+      if (inp) inp.value = n;
+      recalculateAll();
+    }
+
+    function syncHcoNpFromNumber(val) {
+      const n = clampNum(val, 30, 75, 60);
+      appState.hcoNpPct = n;
+      const sld = document.getElementById(`slider-hco-np`);
+      if (sld) sld.value = n;
+      recalculateAll();
+    }
+
+    function setNutritionMode(mode) {
+      appState.nutritionMode = mode;
+      const bc = document.getElementById(`btn-mode-comercial`);
+      const ba = document.getElementById(`btn-mode-artesanal`);
+      const pc = document.getElementById(`panel-comercial`);
+      const pa = document.getElementById(`panel-artesanal`);
+      if (bc) bc.classList.toggle(`active`, mode === `comercial`);
+      if (ba) ba.classList.toggle(`active`, mode === `artesanal`);
+      if (pc) pc.classList.toggle(`hidden`, mode !== `comercial`);
+      if (pa) pa.classList.toggle(`hidden`, mode !== `artesanal`);
+      recalculateAll();
+    }
+
+    function selectFormula(id) {
+      appState.formulaId = id;
+      renderFormulaCatalog();
+      recalculateAll();
+    }
+
+    function syncVolComercialFromSlider(val) {
+      const n = clampNum(val, 100, 4000, 1500);
+      appState.volComercial = n;
+      const inp = document.getElementById(`in-vol-comercial`);
+      if (inp) inp.value = n;
+      recalculateAll();
+    }
+
+    function syncVolComercialFromNumber(val) {
+      const n = clampNum(val, 100, 4000, 1500);
+      appState.volComercial = n;
+      const sld = document.getElementById(`slider-vol-comercial`);
+      if (sld) sld.value = n;
+      recalculateAll();
+    }
+
+    function autoFitComercial(target) {
+      const c = computeAll();
+      const formula = FORMULAS_MEXICO.find(function(f) { return f.id === appState.formulaId; }) || FORMULAS_MEXICO[0];
+      let targetVol = 1500;
+      if (target === `vet`) {
+        targetVol = Math.round((c.meta.vet / formula.kcalMl) / 10) * 10;
+      } else {
+        targetVol = Math.round((c.meta.protG / (formula.protL / 1000)) / 10) * 10;
+      }
+      targetVol = clampNum(targetVol, 250, 3500, 1500);
+      appState.volComercial = targetVol;
+      const sld = document.getElementById(`slider-vol-comercial`);
+      const inp = document.getElementById(`in-vol-comercial`);
+      if (sld) sld.value = Math.min(3000, targetVol);
+      if (inp) inp.value = targetVol;
+      recalculateAll();
+    }
+
+    function stepSmae(id, delta) {
+      const cur = clampNum(appState.smaeQty[id], 0, 30, 0);
+      appState.smaeQty[id] = Math.max(0, Math.min(30, cur + delta));
+      recalculateAll();
+    }
+
+    function setSmaeQty(id, val) {
+      appState.smaeQty[id] = clampNum(val, 0, 30, 0);
+      recalculateAll();
+    }
+
+    function onArtModTypeChange(val) {
+      appState.artModType = val;
+      recalculateAll();
+    }
+
+    function stepArtMod(delta) {
+      const cur = clampNum(appState.artModQty, 0, 20, 0);
+      appState.artModQty = Math.max(0, Math.min(20, cur + delta));
+      recalculateAll();
+    }
+
+    function setArtModQty(val) {
+      appState.artModQty = clampNum(val, 0, 20, 0);
+      recalculateAll();
+    }
+
+    function matchArtesanalVolToKcal() {
+      const c = computeAll();
+      const target = Math.max(400, Math.min(3500, Math.round(c.supplied.vet / 50) * 50));
+      appState.artVol = target;
+      const inp = document.getElementById(`in-art-vol`);
+      if (inp) inp.value = target;
+      recalculateAll();
+    }
+
+    function setHidricoMethod(method) {
+      appState.hidMethod = method;
+      const bKg = document.getElementById(`btn-hid-kg`);
+      const bKc = document.getElementById(`btn-hid-kcal`);
+      const cKg = document.getElementById(`hid-kg-control`);
+      const cKc = document.getElementById(`hid-kcal-control`);
+      if (bKg) bKg.classList.toggle(`active`, method === `kg`);
+      if (bKc) bKc.classList.toggle(`active`, method === `kcal`);
+      if (cKg) cKg.classList.toggle(`hidden`, method !== `kg`);
+      if (cKc) cKc.classList.toggle(`hidden`, method !== `kcal`);
+      recalculateAll();
+    }
+
+    function syncHidKgFromSlider(val) {
+      const n = clampNum(val, 15, 50, 35);
+      appState.hidKg = n;
+      const inp = document.getElementById(`in-hid-kg`);
+      if (inp) inp.value = n;
+      recalculateAll();
+    }
+
+    function syncHidKgFromNumber(val) {
+      const n = clampNum(val, 15, 50, 35);
+      appState.hidKg = n;
+      const sld = document.getElementById(`slider-hid-kg`);
+      if (sld) sld.value = n;
+      recalculateAll();
+    }
+
+    function setHidKgPreset(val) {
+      appState.hidKg = val;
+      const sld = document.getElementById(`slider-hid-kg`);
+      const inp = document.getElementById(`in-hid-kg`);
+      if (sld) sld.value = val;
+      if (inp) inp.value = val;
+      const btns = document.querySelectorAll(`#hid-kg-control .preset-btn`);
+      btns.forEach(function(b) {
+        b.classList.toggle(`active`, b.textContent.indexOf(`(` + val + `)`) !== -1);
+      });
+      recalculateAll();
+    }
+
+    function syncHidKcalFromSlider(val) {
+      const n = clampNum(val, 0.5, 1.8, 1.0);
+      appState.hidKcal = n;
+      const inp = document.getElementById(`in-hid-kcal`);
+      if (inp) inp.value = n;
+      recalculateAll();
+    }
+
+    function syncHidKcalFromNumber(val) {
+      const n = clampNum(val, 0.5, 1.8, 1.0);
+      appState.hidKcal = n;
+      const sld = document.getElementById(`slider-hid-kcal`);
+      if (sld) sld.value = n;
+      recalculateAll();
+    }
+
+    function setInfusionMode(mode) {
+      appState.infMode = mode;
+      const b1 = document.getElementById(`btn-inf-continua`);
+      const b2 = document.getElementById(`btn-inf-ciclica`);
+      const b3 = document.getElementById(`btn-inf-bolos`);
+      const p1 = document.getElementById(`inf-params-continua`);
+      const p2 = document.getElementById(`inf-params-ciclica`);
+      const p3 = document.getElementById(`inf-params-bolos`);
+      if (b1) b1.classList.toggle(`active`, mode === `continua`);
+      if (b2) b2.classList.toggle(`active`, mode === `ciclica`);
+      if (b3) b3.classList.toggle(`active`, mode === `bolos`);
+      if (p1) p1.classList.toggle(`hidden`, mode !== `continua`);
+      if (p2) p2.classList.toggle(`hidden`, mode !== `ciclica`);
+      if (p3) p3.classList.toggle(`hidden`, mode !== `bolos`);
+      recalculateAll();
+    }
+
+    function applyStateToControls() {
+      setSexo(appState.sexo);
+      const setVal = function(id, v) {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      setVal(`in-edad`, appState.edad);
+      setVal(`in-peso`, appState.pesoActual);
+      setVal(`in-talla`, appState.tallaCm);
+      setVal(`in-peso-base`, appState.pesoBase);
+      setVal(`sel-fe`, appState.feSel);
+      setVal(`in-fe-num`, appState.feVal.toFixed(2));
+      setVal(`sel-fa`, appState.faSel);
+      setVal(`in-fa-num`, appState.faVal.toFixed(2));
+      setVal(`slider-kcalkg`, appState.kcalKg);
+      setVal(`in-kcalkg`, appState.kcalKg);
+      setVal(`slider-prot`, appState.protGKg);
+      setVal(`in-prot`, appState.protGKg);
+      updateProtPresetHighlight(appState.protGKg);
+      setVal(`slider-hco-np`, appState.hcoNpPct);
+      setVal(`in-hco-np`, appState.hcoNpPct);
+      setVal(`slider-vol-comercial`, Math.min(3000, appState.volComercial));
+      setVal(`in-vol-comercial`, appState.volComercial);
+      setVal(`sel-com-mod-type`, appState.comModType);
+      setVal(`in-com-mod-g`, appState.comModG);
+      setVal(`in-art-vol`, appState.artVol);
+      setVal(`in-art-agua-pct`, appState.artAguaPct);
+      setVal(`slider-hid-kg`, appState.hidKg);
+      setVal(`in-hid-kg`, appState.hidKg);
+      setVal(`slider-hid-kcal`, appState.hidKcal);
+      setVal(`in-hid-kcal`, appState.hidKcal);
+      setVal(`in-lavados-n`, appState.lavadosN);
+      setVal(`sel-via`, appState.viaAcceso);
+      setVal(`in-horas-continua`, appState.horasContinua);
+      setVal(`in-inicio-continua`, appState.inicioContinua);
+      setVal(`in-horas-ciclica`, appState.horasCiclica);
+      setVal(`in-hora-inicio`, appState.horaInicioCiclica);
+      setVal(`in-num-bolos`, appState.numBolos);
+      setVal(`in-min-bolo`, appState.minBolo);
+
+      setNutritionMode(appState.nutritionMode);
+      setHidricoMethod(appState.hidMethod);
+      setInfusionMode(appState.infMode);
+      renderFormulaCatalog();
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-ghost`);
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `¿Confirmar restablecer?`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            btn.classList.add(`btn-ghost`);
+            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Restablecer`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.classList.add(`btn-ghost`);
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Restablecer`;
+
+      appState = getDefaultState();
+      applyStateToControls();
+      recalculateAll();
+      setElText(`order-feedback`, `Todos los parámetros han sido restablecidos a sus valores iniciales.`);
+      setTimeout(function() { setElText(`order-feedback`, ``); }, 3500);
+    }
+
+    async function copyFormalOrder() {
+      if (!lastComputed) return;
+      const text = buildPlainOrderText(lastComputed);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          setElText(`order-feedback`, `Orden formal copiada al portapapeles.`);
+        } else {
+          const ta = document.createElement(`textarea`);
+          ta.value = text;
+          ta.style.position = `fixed`;
+          ta.style.opacity = `0`;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand(`copy`);
+          document.body.removeChild(ta);
+          setElText(`order-feedback`, `Orden formal copiada al portapapeles.`);
+        }
+      } catch (err) {
+        setElText(`order-feedback`, `No se pudo copiar automáticamente; utilice Imprimir o Descargar TXT.`);
+      }
+      setTimeout(function() { setElText(`order-feedback`, ``); }, 4000);
+    }
+
+    function printFormalOrder() {
+      window.print();
+    }
+
+    function downloadOrderTxt() {
+      if (!lastComputed) return;
+      const text = buildPlainOrderText(lastComputed);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'orden_nutricion_enteral.txt'
+        });
+      } else {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `orden_nutricion_enteral.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      setElText(`order-feedback`, `Archivo orden_nutricion_enteral.txt generado.`);
+      setTimeout(function() { setElText(`order-feedback`, ``); }, 3500);
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+      applyStateToControls();
+      recalculateAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
